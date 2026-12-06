@@ -54,7 +54,6 @@ The HiFi Duet combines bridge-plate sensors with a microphone and onboard blendi
 
 ## Reference Pages
 
-- [Archived TFOA listing for this 2023 guitar](https://www.tfoa.eu/products/gibson-western-classic-vintage-sunburst-lefty-2023)
 - [Current Gibson SJ-200 Western Classic Left-Handed reference](https://www.gibson.com/nl-eu/products/gibson-custom-sj-200-western-classic-vintage-sunburst-left-handed)
 - [LR Baggs HiFi Duet at TFOA](https://www.tfoa.eu/products/lr-baggs-hifi-duet)
 
