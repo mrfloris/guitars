@@ -13,4 +13,5 @@ starlight-pages/.env.*
 
 # Personal browser notebook exports and transient authoring files.
 guitars-notebook-*.json
+*.guitars-sync
 starlight-pages/src/data/*.json.adding

@@ -18,7 +18,7 @@ async function publicFiles(directory) {
 		if (entry.name.startsWith('.') || entry.name === 'resources') continue;
 		const file = path.join(directory, entry.name);
 		if (entry.isDirectory()) files.push(...await publicFiles(file));
-		if (entry.isFile() && /\.(mdx?|astro|json|html|svg|txt|js|ts)$/i.test(file)) files.push(file);
+		if (entry.isFile() && /\.(mdx?|astro|json|html|svg|txt|js|ts|guitars-sync)$/i.test(file)) files.push(file);
 	}
 	return files;
 }
@@ -61,11 +61,15 @@ for (const root of [docsRoot, dataRoot, path.join(projectRoot, 'src/components')
 	if (await realpath(root) !== root) throw new Error('Public content directories must not be symlinks.');
 	for (const file of await publicFiles(root)) {
 		const relativeFile = path.relative(projectRoot, file);
-		if (/^guitars-notebook-.*\.json$/i.test(path.basename(file))) {
-			errors.push('Remove the private notebook backup from the public source tree before building.');
+		if (/^guitars-notebook-.*\.json$|\.guitars-sync$/i.test(path.basename(file))) {
+			errors.push('Remove the private notebook backup or sync file from the public source tree before building.');
 			continue;
 		}
 		const source = await readFile(file, 'utf8');
+		if (/-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|["'](?:privateKey|accessToken|refreshToken)["']\s*:\s*["'][^"']{16,}/i.test(source)) {
+			errors.push('Remove private credentials from published content before building.');
+			continue;
+		}
 		warnAboutPrivacy(relativeFile, source);
 		if (root === docsRoot && /\.mdx?$/.test(file)) docs.set(file, source);
 		if (path.dirname(file) === dataRoot && file.endsWith('.json')) {

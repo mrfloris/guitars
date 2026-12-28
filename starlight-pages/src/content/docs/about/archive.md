@@ -23,7 +23,9 @@ This is a personal, left-handed guitar and gear archive. It exists to preserve t
 
 ## Your Practice Notes
 
-The [songbook](/music/songs/) and [notebook](/notebook/) save your entries in this browser on this device. They stay out of the public archive. Anyone with access to the same browser profile can read them.
+The [songbook](/music/songs/) and [notebook](/notebook/) save your entries in this browser by default. They stay out of the public archive. Anyone with access to the same browser profile can read them.
+
+[Device sync](/notebook/#sync) is optional. Automatic sync uses end-to-end encryption through the ppng.io relay, which can see IP addresses, timing and transfer sizes. File mode keeps sync offline. Only approve a link with another browser you control.
 
 [Export a backup](/notebook/#backups) before changing browsers or clearing site data. The file contains plain text. Keep it private and avoid storing sensitive records here.
 

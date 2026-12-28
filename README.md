@@ -1,6 +1,6 @@
 # Floris' Guitars & Gear
 
-A personal instrument and gear archive centered on left-handed guitars, with stories, confirmed specifications, amps, pedalboard plans, accessories, a practice songbook and a browser-only maintenance notebook.
+A personal instrument and gear archive centered on left-handed guitars, with stories, confirmed specifications, amps, pedalboard plans, accessories, a practice songbook and a maintenance notebook with optional private sync.
 
 Guitars are more than wood and strings. This project preserves why each instrument matters, what is known about it, and which details still need to be researched.
 
@@ -32,7 +32,9 @@ Pick **Practice now** on the homepage. Search by song or artist and open **Pract
 
 Each instrument profile links to comparisons, its songs and a maintenance log. In **My notebook** you can save string gauges and tuning, record completed work, set dated tasks and review practice sessions.
 
-These personal details live in your browser profile for this site only. Anyone using the profile can read them. To move them between devices, use **My notebook → Backups**. Store the downloaded JSON privately. Restoring replaces the current notebook and song preferences after confirmation.
+These details stay in your browser by default. Anyone using that profile can read them. Before pairing or clearing site data, use **My notebook → Backups** on each device. Keep the plain-text JSON files private.
+
+Optional encrypted sync is available between two trusted browsers. Automatic sync uses an HTTPS relay that can see traffic metadata. File mode works without a relay. Restoring or clearing a notebook disconnects that browser and leaves the other copy alone.
 
 ## Repository Layout
 

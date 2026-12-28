@@ -1,4 +1,6 @@
-import { readSong, saveSong, storageKey, temporaryOnly, type SongPrefs } from './notebook';
+import { readBook, readSong, receivedEvent, saveSong, storageKey, temporaryOnly, type SongPrefs } from './notebook';
+import { emptySong } from './notebook-data';
+import { startSync } from './device-sync';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById('sb-' + id) as T;
 const dialog = el<HTMLDialogElement>('practice');
@@ -23,7 +25,7 @@ const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-song]'), (card
 	title: card.querySelector('h2')!.textContent!,
 	artist: card.querySelector('.sb-artist')!.textContent!,
 	star: card.querySelector<HTMLButtonElement>('.sb-star')!,
-	prefs: readSong(card.dataset.song!),
+	prefs: emptySong(),
 }));
 type Row = typeof rows[number];
 let current: Row;
@@ -132,7 +134,9 @@ function showSession() {
 
 function fillEditor() {
 	const values = { ...current.prefs, ...setup(current) };
-	for (const key of Object.keys(fields) as (keyof typeof fields)[]) fields[key].value = values[key];
+	for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
+		if (fields[key].value !== values[key]) fields[key].value = values[key];
+	}
 	showSession();
 }
 
@@ -261,8 +265,9 @@ dialog.addEventListener('close', () => {
 });
 
 function refresh() {
+	const { songs } = readBook();
 	for (const row of rows) {
-		row.prefs = readSong(row.id);
+		row.prefs = Object.hasOwn(songs, row.id) ? songs[row.id] : emptySong();
 		showCard(row);
 	}
 	if (dialog.open) fillEditor();
@@ -274,6 +279,8 @@ window.addEventListener('storage', (event) => {
 	if (event.key === storageKey || event.key === null) refresh();
 });
 window.addEventListener('pageshow', (event) => { if (event.persisted) refresh(); });
+window.addEventListener(receivedEvent, refresh);
+startSync(el('sync'));
 const instrument = new URLSearchParams(location.search).get('guitar');
 if (instrument && Array.from(guitarFilter.options).some((option) => option.value === instrument)) {
 	guitarFilter.value = instrument;

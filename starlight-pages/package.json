@@ -16,7 +16,7 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:links": "node ./scripts/check-links.mjs",
     "check:external": "node ./scripts/check-links.mjs --external",
-    "check:types": "tsc --noEmit --skipLibCheck --strict --module esnext --moduleResolution bundler --target es2022 src/lib/*.ts",
+    "check:types": "tsc --noEmit --allowImportingTsExtensions --skipLibCheck --strict --module esnext --moduleResolution bundler --target es2022 src/lib/*.ts",
     "add": "node ./scripts/add.mjs"
   },
   "dependencies": {

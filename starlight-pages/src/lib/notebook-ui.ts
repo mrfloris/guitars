@@ -1,6 +1,7 @@
 import {
-	backupFile, emptyBook, parseBackup, readBook, restoreBook, saveBook, storageKey, temporaryOnly, type Entry, type Notebook,
+	backupFile, emptyBook, parseBackup, readBook, receivedEvent, restoreBook, saveBook, storageKey, temporaryOnly, type Entry, type Notebook,
 } from './notebook';
+import { setupSync } from './sync-controls';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const instrument = el<HTMLSelectElement>('instrument');
@@ -18,7 +19,7 @@ const dialog = el<HTMLDialogElement>('book-confirm');
 const names = new Map(Array.from(instrument.options, o => [o.value, o.text]));
 const songs = new Map(Array.from(el<HTMLTemplateElement>('song-names').content.querySelectorAll('a'),
 	a => [a.dataset.id, a]));
-let editing: string | null = null;
+let editing: Entry | null = null;
 let dirty = false;
 let selected = instrument.value;
 let visibleSessions = 10;
@@ -74,7 +75,7 @@ function edit(entry: Entry) {
 	setInstrument(entry.instrument);
 	resetEntry();
 	render();
-	editing = entry.id;
+	editing = entry;
 	category.value = entry.category;
 	date.value = entry.date;
 	detail.value = entry.detail;
@@ -95,7 +96,7 @@ function changeEntry(id: string, complete: boolean) {
 	} else {
 		book.entries = book.entries.filter(row => row.id !== id);
 	}
-	if (editing === id) resetEntry();
+	if (editing?.id === id) resetEntry();
 	save(book, complete ? 'Task completed.' : 'Entry deleted.');
 	render();
 }
@@ -126,7 +127,7 @@ function list(id: string, entries: Entry[], none: string) {
 		];
 		if (entry.pending) actions.unshift(button('Complete today', () => {
 			const finish = () => changeEntry(entry.id, true);
-			if (editing === entry.id) beforeDiscard(finish);
+			if (editing?.id === entry.id) beforeDiscard(finish);
 			else finish();
 		}));
 		const due = entry.pending ? (entry.date < today() ? 'Overdue · ' : 'Due · ') : '';
@@ -169,8 +170,8 @@ function render() {
 	}
 	const id = instrument.value;
 	const setup = Object.hasOwn(book.setups, id) ? book.setups[id] : undefined;
-	strings.value = setup?.strings || '';
-	tuning.value = setup?.tuning || '';
+	if (strings.value !== (setup?.strings || '')) strings.value = setup?.strings || '';
+	if (tuning.value !== (setup?.tuning || '')) tuning.value = setup?.tuning || '';
 	el('setup-save').hidden = el('preferences').hidden = id === 'general' || id.startsWith('gear-');
 	const entries = book.entries.filter(item => item.instrument === id).sort((a,b) => b.date.localeCompare(a.date));
 	const latest = ['Strings','Setup','Service'].flatMap(label => {
@@ -211,12 +212,18 @@ form.addEventListener('submit', event => {
 	}
 	const book = readBook();
 	const entry = {
-		id: editing || crypto.randomUUID(), instrument: instrument.value, date: date.value,
+		id: editing?.id || crypto.randomUUID(), instrument: instrument.value, date: date.value,
 		category: category.value, detail: detail.value.trim(), pending: pending.checked,
 	};
-	const index = book.entries.findIndex(old => old.id === editing);
-	if (editing && index < 0) {
-		status.textContent = 'This entry was removed in another tab. Cancel to reset the form.';
+	const index = book.entries.findIndex(old => old.id === editing?.id);
+	if (editing && JSON.stringify(book.entries[index]) !== JSON.stringify(editing)) {
+		ask('This entry changed or was removed elsewhere. Save your changes as a separate entry?', 'Save a copy', () => {
+			const latest = readBook();
+			latest.entries.unshift({ ...entry, id: crypto.randomUUID() });
+			resetEntry();
+			save(latest, 'Copy saved.');
+			render();
+		});
 		return;
 	}
 	if (index < 0) book.entries.unshift(entry);
@@ -229,16 +236,16 @@ el('more-sessions').onclick = () => {
 	visibleSessions += 20;
 	renderHistory(readBook());
 };
-el('download-book').onclick = () => {
-	const blob = backupFile(readBook());
+function download(blob: Blob, extension: string) {
 	const a = document.createElement('a');
 	a.href = URL.createObjectURL(blob);
-	a.download = 'guitars-notebook-' + today() + '.json';
+	a.download = 'guitars-notebook-' + today() + extension;
 	document.body.append(a);
 	a.click();
 	a.remove();
 	setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-};
+}
+el('download-book').onclick = () => download(backupFile(readBook()), '.json');
 function replace(source: string, message: string) {
 	try {
 		restoreBook(source);
@@ -258,14 +265,14 @@ fileInput.onchange = async () => {
 		if (file.size > 20 * 1024 * 1024) throw new Error('File too large.');
 		const source = await file.text();
 		const data = parseBackup(source);
-		ask('Replace all local data with this backup? It contains ' + data.entries.length + ' log entries and ' +
+		ask('Disconnect sync and replace all local data with this backup? It contains ' + data.entries.length + ' log entries and ' +
 			Object.keys(data.songs).length + ' song records. This cannot be undone.', 'Restore', () => replace(source, 'Backup restored.'));
 	} catch {
 		backupStatus.textContent = 'Choose a valid guitars notebook JSON backup under 20 MB. No changes were made.';
 	}
 };
 el('empty-book').onclick = () => ask(
-	'Delete all local log entries, tasks, preferences, song notes and practice history in this browser? This cannot be undone.',
+	'Disconnect sync and delete all local log entries, tasks, preferences, song notes and practice history in this browser? This cannot be undone.',
 	'Clear all', () => replace(JSON.stringify(emptyBook()), 'Local data cleared.'));
 
 const requested = new URL(location.href).searchParams.get('instrument');
@@ -277,3 +284,5 @@ window.addEventListener('storage', e => {
 	if (!e.key || e.key === storageKey) render();
 });
 window.addEventListener('pageshow', event => { if (event.persisted) render(); });
+window.addEventListener(receivedEvent, render);
+setupSync(ask, download, id => names.get(id) || songs.get(id)?.textContent || id);

@@ -6,14 +6,14 @@ import { categories } from '../lib/notebook';
 import '../styles/notebook.css';
 ---
 <div class="not-content notebook" data-pagefind-ignore>
-	<p>Saved only in this browser. Anyone using this profile can read these notes. <a href="#backups">Back up</a> before switching devices or clearing site data.</p>
+	<p>Your notes save in this browser. Anyone using this profile can read them. <a href="#sync">Pair a second device</a> or <a href="#backups">export a backup</a>.</p>
 	<noscript>Enable JavaScript to use the notebook. Your notes stay on this device.</noscript>
 	<div id="notebook-app" hidden>
 		<p class="notice" role="alert" id="book-warning" hidden>Storage is unavailable, full or unreadable.
 			Changes last only until you leave this page. Export your work now.</p>
 		<nav aria-label="Notebook sections">
 			<a href="#maintenance">Maintenance</a><a href="#tasks">Open tasks</a>
-			<a href="#history">Practice history</a><a href="#backups">Backups</a>
+			<a href="#history">Practice history</a><a href="#sync">Device sync</a><a href="#backups">Backups</a>
 		</nav>
 		<section id="maintenance">
 			<h2>Maintenance</h2>
@@ -65,10 +65,65 @@ import '../styles/notebook.css';
 				{songs.map(({id,title,artist}) => <a data-id={id} href={'/music/songs/#song-' + id}>{title} · {artist}</a>)}
 			</template>
 		</section>
+		<section id="sync">
+			<h2>Device sync</h2>
+			<p id="sync-status" role="status"></p>
+			<p>Sync your notes, tasks, setups, favourites and practice history between two browsers. Individual deletions sync too.</p>
+			<label class="toggle"><input id="sync-manual" type="checkbox" /> Use encrypted files only</label>
+			<p id="sync-automatic">Keep the notebook or <a href="/music/songs/">songbook</a> open on both devices.
+				Automatic sync sends end-to-end encrypted changes through the ppng.io relay.
+				The relay can see network details, timing and transfer sizes.</p>
+			<p id="sync-manual-help" hidden>File mode keeps sync offline. No relay is contacted by this browser.</p>
+			<div id="sync-off">
+				<button class="primary" id="sync-start">Link a device</button>
+				<div id="sync-join" hidden>
+					<label>This browser’s public ID
+						<input id="sync-mine" readonly autocomplete="off" spellcheck="false" />
+					</label>
+					<button id="sync-copy">Copy public ID</button>
+					<label>Other browser’s public ID
+						<input id="sync-theirs" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="128" />
+					</label>
+					<button id="sync-review">Compare devices</button>
+					<div id="sync-check" hidden>
+						<p>Compare these groups on both screens. Only approve if they match and you control both devices. This will combine both notebooks.</p>
+						<output id="sync-match"></output>
+						<button class="primary" id="sync-confirm">They match, connect</button>
+					</div>
+					<button id="sync-cancel">Cancel</button>
+				</div>
+			</div>
+			<div id="sync-on" hidden>
+				<div class="actions">
+					<button id="sync-retry">Reconnect</button>
+					<button id="sync-forget">Disconnect this device</button>
+				</div>
+				<div id="sync-files" hidden>
+					<h3>Exchange encrypted changes</h3>
+					<p>Save a file to iCloud Drive or send it by AirDrop. Merge it on the other device, then send a new file back to include edits from both. Only the other linked browser can merge the file.</p>
+					<div class="actions">
+						<button id="sync-download">Save encrypted file</button>
+						<button id="sync-upload">Merge from other device</button>
+						<input type="file" id="sync-file" hidden />
+					</div>
+				</div>
+			</div>
+			<p id="sync-feedback" role="status"></p>
+			<div id="sync-conflict" hidden>
+				<h3 id="sync-field"></h3>
+				<p>Both devices changed this item. Choose one version to keep on both.</p>
+				<div class="pair">
+					<div><p id="sync-here"></p><button id="keep-here">Keep this device’s edit</button></div>
+					<div><p id="sync-there"></p><button id="keep-there">Keep other device’s edit</button></div>
+				</div>
+			</div>
+			<p class="hint">Your notes remain readable in this browser profile. <a href="#backups">Back up</a> each notebook before linking.</p>
+		</section>
 		<section id="backups">
 			<h2>Backups</h2>
 			<p>Exports include your log, tasks, preferences, song notes and session history as plain text in a JSON file.
-				Keep the file private. Restoring replaces this browser’s notebook and songbook settings.</p>
+				Keep the file private. Restoring replaces this browser’s notebook and songbook settings.
+				Restoring or clearing disconnects this browser and leaves the other device alone.</p>
 			<div class="actions">
 				<button id="download-book">Export backup</button>
 				<button id="open-backup">Restore from file</button>
