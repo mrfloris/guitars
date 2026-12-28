@@ -12,7 +12,7 @@ Run these commands from this directory. The [authoring guide](AUTHORING.md) cove
 | --- | --- |
 | `npm ci` | Install the locked dependencies |
 | `npm run add -- --help` | Show the guitar, gear and song entry commands |
-| `npm test` | Test authoring, validation, comparison, local storage and backup handling |
+| `npm test` | Test authoring, validation, comparison, local storage, backups, encryption and sync |
 | `npm run check:docs` | Check public content, JSON data, routes, navigation, titles, README links and the custom domain. Review any privacy warnings |
 | `npm run check:types` | Type-check the TypeScript modules in `src/lib/` |
 | `npm run check:links` | Check internal links, fragments and assets in the latest build |
@@ -31,7 +31,7 @@ src/content/docs/
   gear/        Amps, pedalboards, accessories, and storage
   guitars/     Collection overview and individual guitar pages
   music/       Songs, tabs, and practice notes
-  notebook.mdx Browser-only log, tasks, practice history and backups
+  notebook.mdx Log, tasks, practice history, device sync and backups
   index.mdx    Homepage
   wishlist.md  Public research and future ideas
 ```
@@ -40,11 +40,17 @@ src/content/docs/
 
 ## Personal records
 
-The site has no account server. Song preferences, practice sessions, setup details and maintenance entries use the versioned `floris-guitars.notebook.v1` localStorage key. They stay on the same origin and browser profile. Development, preview and production each have separate storage. Browsers can clear local data. The notebook page is excluded from Pagefind and requests no indexing.
+The site has no account server. Song preferences, practice sessions, setup details and maintenance entries use the versioned `floris-guitars.notebook.v1` localStorage key. Each origin and browser profile has separate storage until you opt in to device sync. Browsers can clear local data. The notebook page is excluded from Pagefind and requests no indexing.
 
 Export a backup from **My notebook → Backups** before clearing site data or changing devices. Keep it outside the repository. Restore checks the version and shape of the JSON, then asks before replacing all local data. Backups and browser storage are unencrypted. Keep serial numbers, correspondence and financial records elsewhere.
 
 Blocked, damaged or full storage triggers a temporary mode limited to the current page. Export unsaved notebook changes before leaving. A failed restore leaves the previous data intact. The optional screen wake control needs a supported browser and HTTPS or localhost.
+
+### Device sync
+
+Sync is off by default. Automatic mode requires two trusted browsers open at the same time. It uses end-to-end encryption over an HTTPS relay that can observe connection metadata and transfer sizes. File mode works without network transfers. Keep sync files, browser data, screenshots of device details and personal backups out of version control and public issues.
+
+Offline changes merge by field, log entry and practice session. Simultaneous edits to the same field require a choice. Individual deletions sync. Clearing or restoring local data disconnects that browser. Sync files are specific to the two linked browsers and cannot replace a backup.
 
 ## Private Source Material
 

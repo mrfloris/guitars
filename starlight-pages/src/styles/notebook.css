@@ -41,3 +41,16 @@
 .notebook li button { font-size: .84rem; padding: .4rem .8rem; min-height: 2.55rem; }
 .notebook dialog { margin: auto; width: min(28rem, calc(100% - 2rem)); }
 .notebook dialog::backdrop { background: #100b08b8; }
+.notebook #sync :is(.actions, #sync-join, #sync-match, #sync-conflict .pair) { margin-top: .8rem; }
+.notebook #sync-match, .notebook #sync-conflict .pair p {
+	display: block; padding: .8rem; border-radius: .55rem; background: var(--sl-color-bg);
+	white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto;
+}
+.notebook #sync-match { font-family: var(--sl-font-mono); font-size: 1.1rem; text-align: center; }
+.notebook #sync-join, .notebook #sync-check { display: grid; gap: .9rem; min-width: 0; }
+.notebook #sync-join button { justify-self: start; }
+.notebook #sync-mine { user-select: all; -webkit-user-select: all; }
+.notebook #sync-conflict h3 { margin-top: 0; overflow-wrap: anywhere; }
+.notebook #sync-conflict .pair > div { min-width: 0; }
+.notebook #sync-conflict button { margin-top: .5rem; }
+.notebook #sync [hidden] { display: none; }

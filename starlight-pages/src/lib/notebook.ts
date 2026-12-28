@@ -1,77 +1,32 @@
-// One versioned, browser-only snapshot makes restoring a backup an atomic storage write.
+import { emptyBook, emptySong, id, parseBackup, validBook, validSong, type Notebook, type SongPrefs } from './notebook-data.ts';
+import { discardKeys } from './sync-keys.ts';
+import { mergeSnapshots, recordChanges, validSnapshot, type Pair, type Snapshot } from './sync-state.ts';
+
+export { backupFile, categories, emptyBook, parseBackup, songStatuses, type Entry, type Notebook, type Setup, type SongPrefs } from './notebook-data.ts';
 export const storageKey = 'floris-guitars.notebook.v1';
-export const songStatuses = ['Interested', 'Learning', 'Playable', 'Mastered'];
-export type SongPrefs = {
-	favorite: boolean;
-	status: string;
-	guitar: string;
-	tuning: string;
-	capo: string;
-	notes: string;
-	history: string[];
-};
-export const categories = ['Strings', 'Setup', 'Service', 'Repair', 'Documentation', 'Reminder', 'Note'];
-export type Entry = {
-	id: string;
-	instrument: string;
-	date: string;
-	category: string;
-	detail: string;
-	pending: boolean;
-};
-export type Setup = { strings: string; tuning: string };
-export type Notebook = {
-	version: 1;
-	songs: Record<string, SongPrefs>;
-	setups: Record<string, Setup>;
-	entries: Entry[];
-};
+export const savedEvent = 'notebook-saved';
+export const receivedEvent = 'notebook-received';
 
-export const emptyBook = (): Notebook => ({ version: 1, songs: {}, setups: {}, entries: [] });
-
-function object(value: unknown): value is Record<string, unknown> {
-	return !!value && typeof value === 'object' && !Array.isArray(value);
+// One atomic write for the book and its sync history. The paired envelope is
+// deliberately not a valid JSON backup. Exports contain only the notebook.
+type Paired = { format: 'paired-v1'; pair: Pair; state: Snapshot };
+function validSlot(value: unknown) {
+	return typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 }
-function text(value: unknown, limit: number): value is string {
-	return typeof value === 'string' && value.length <= limit;
-}
-function id(value: unknown): value is string {
-	return text(value, 120) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
-}
-function day(value: unknown) {
-	return text(value, 10) && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-		Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-}
-function validSong(song: unknown) {
-	return object(song) && typeof song.favorite === 'boolean' &&
-		text(song.status, 20) && songStatuses.includes(song.status) &&
-		text(song.notes, 10000) && (song.guitar === '' || id(song.guitar)) && text(song.tuning, 100) &&
-		text(song.capo, 2) && /^(?:|[0-9]|1[0-2])$/.test(song.capo) && Array.isArray(song.history) && song.history.length <= 5000 &&
-		song.history.every((stamp: unknown) => text(stamp, 24) && Number.isFinite(Date.parse(stamp)) &&
-			new Date(stamp).toISOString() === stamp);
-}
-function validBook(value: unknown): value is Notebook {
-	if (!object(value) || value.version !== 1 || !object(value.songs) ||
-		!object(value.setups) || !Array.isArray(value.entries)) return false;
-	const seen = new Set<string>();
-	for (const entry of value.entries) {
-		if (!object(entry) || !id(entry.id) || seen.has(entry.id) || !id(entry.instrument) ||
-			!day(entry.date) || !text(entry.category, 30) || !categories.includes(entry.category) ||
-			!text(entry.detail, 10000) || !entry.detail.trim() || typeof entry.pending !== 'boolean') return false;
-		seen.add(entry.id);
+function load() {
+	const raw = window.localStorage.getItem(storageKey);
+	if (raw === null) return { book: emptyBook() };
+	const data = JSON.parse(raw);
+	if (validBook(data)) return { book: data };
+	if (data?.format === 'paired-v1' && validSlot(data.pair?.slot) &&
+		(data.pair.manual === undefined || typeof data.pair.manual === 'boolean') &&
+		(data.pair.side === 0 || data.pair.side === 1) && validSnapshot(data.state)) {
+		return { book: data.state.book, paired: data as Paired };
 	}
-	return Object.entries(value.songs).every(([key, song]) => id(key) && validSong(song)) &&
-		Object.entries(value.setups).every(([key, setup]) => id(key) && object(setup) &&
-			text(setup.strings, 150) && text(setup.tuning, 100));
+	throw new Error('Unreadable notebook.');
 }
-export function backupFile(book: Notebook): Blob {
-	if (!validBook(book)) throw new Error('Invalid notebook data.');
-	return new Blob([JSON.stringify(book)], { type: 'application/json' });
-}
-export function parseBackup(source: string): Notebook {
-	const data: unknown = JSON.parse(source);
-	if (!validBook(data)) throw new Error('Unsupported or damaged notebook.');
-	return data;
+function write(data: Paired | Notebook) {
+	window.localStorage.setItem(storageKey, JSON.stringify(data));
 }
 
 // Keep unsaved edits accessible for this page if storage is blocked, malformed, or full.
@@ -80,8 +35,7 @@ let temporary: Notebook | undefined;
 export function readBook(): Notebook {
 	if (temporary) return structuredClone(temporary);
 	try {
-		const raw = window.localStorage.getItem(storageKey);
-		return raw === null ? emptyBook() : parseBackup(raw);
+		return load().book;
 	} catch {
 		temporary = emptyBook();
 		return emptyBook();
@@ -94,31 +48,74 @@ export function saveBook(book: Notebook): boolean {
 	if (!validBook(book)) throw new Error('Invalid notebook data.');
 	if (!temporary) {
 		try {
-			const raw = window.localStorage.getItem(storageKey);
-			if (raw !== null) parseBackup(raw);
-			window.localStorage.setItem(storageKey, JSON.stringify(book));
+			const { paired } = load();
+			write(paired ? { ...paired, state: recordChanges(book, paired.pair.side, paired.state) } : book);
+			if (paired) window.dispatchEvent(new Event(savedEvent));
 			return true;
 		} catch { /* Continue with a temporary copy. */ }
 	}
 	temporary = structuredClone(book);
+	window.dispatchEvent?.(new Event(savedEvent));
 	return false;
 }
-// Only an explicit, confirmed restore can replace a damaged snapshot.
+// Confirmed restore and clear always remove the pairing in the same write.
 // A failed restore leaves the previous data intact, including temporary edits.
 export function restoreBook(source: string) {
 	const book = parseBackup(source);
-	window.localStorage.setItem(storageKey, JSON.stringify(book));
+	let previous;
+	try { previous = load().paired; } catch { /* A confirmed restore can replace damaged storage. */ }
+	write(book);
+	if (previous) void discardKeys(previous.pair.slot);
 	temporary = undefined;
+	window.dispatchEvent?.(new Event(savedEvent));
 }
 export function readSong(key: string): SongPrefs {
 	const { songs } = readBook();
-	return Object.hasOwn(songs, key) ? songs[key] : {
-		favorite: false, status: 'Interested', guitar: '', tuning: '', capo: '', notes: '', history: [],
-	};
+	return Object.hasOwn(songs, key) ? songs[key] : emptySong();
 }
 export function saveSong(key: string, value: SongPrefs): boolean {
 	if (!id(key) || !validSong(value)) return false;
 	const book = readBook();
 	book.songs[key] = value;
 	return saveBook(book);
+}
+
+export function pairedBook() {
+	if (temporary) return;
+	return load().paired;
+}
+export function pairDevice(pair: Pair) {
+	const { book, paired } = load();
+	if (temporary || paired || !validSlot(pair.slot)) throw new Error('Cannot pair this notebook.');
+	write({ format: 'paired-v1', pair, state: recordChanges(book, pair.side) });
+	window.dispatchEvent(new Event(savedEvent));
+}
+export function setManual(manual: boolean) {
+	const local = pairedBook();
+	if (!local) return;
+	write({ ...local, pair: { ...local.pair, manual } });
+	window.dispatchEvent(new Event(savedEvent));
+}
+export function forgetPair() {
+	if (temporary) throw new Error('Unsaved changes.');
+	const { book, paired } = load();
+	write(book);
+	if (paired) void discardKeys(paired.pair.slot);
+	window.dispatchEvent(new Event(savedEvent));
+}
+// Read again after decryption. Never apply a delayed message to a restored,
+// disconnected or newly paired notebook, or to a temporary copy.
+export function receiveSnapshot(pair: Pair, remote: unknown,
+	resolution?: { field: string; useRemote: boolean; expected: Snapshot }) {
+	const local = pairedBook();
+	if (!local || local.pair.slot !== pair.slot || local.pair.side !== pair.side ||
+		!!local.pair.manual !== !!pair.manual || !validSnapshot(remote))
+		throw new Error('Cannot sync this notebook.');
+	const choice = resolution && JSON.stringify(resolution.expected) === JSON.stringify(local.state) ? resolution : undefined;
+	const result = mergeSnapshots(local.state, remote, pair.side, choice);
+	if (result.changed) {
+		write({ ...local, state: result.state });
+		window.dispatchEvent(new Event(receivedEvent));
+	}
+	return result;
 }
