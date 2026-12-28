@@ -1,6 +1,6 @@
 # Floris' Guitars & Gear
 
-A personal instrument and gear archive centered on left-handed guitars, with stories, confirmed specifications, amps, pedalboard plans, accessories, songs, wishlists, and future journal posts.
+A personal instrument and gear archive centered on left-handed guitars, with stories, confirmed specifications, amps, pedalboard plans, accessories, a practice songbook and a browser-only maintenance notebook.
 
 Guitars are more than wood and strings. This project preserves why each instrument matters, what is known about it, and which details still need to be researched.
 
@@ -15,18 +15,33 @@ Guitars are more than wood and strings. This project preserves why each instrume
 - [Gibson Custom Shop '64 ES-335](https://guitars.mrfloris.com/guitars/gibson-es335/)
 - [Gibson Custom SJ-200 Western Classic](https://guitars.mrfloris.com/guitars/gibson-sj200/)
 - [Gibson Custom 1960 Les Paul Standard Reissue](https://guitars.mrfloris.com/guitars/gibson-les-paul-1960/)
+- [Compare instruments](https://guitars.mrfloris.com/guitars/#compare-instruments)
+- [Collection timeline](https://guitars.mrfloris.com/guitars/#timeline)
+- [Gear overview](https://guitars.mrfloris.com/gear/)
 - [Amps](https://guitars.mrfloris.com/gear/amps/)
 - [Pedalboard project](https://guitars.mrfloris.com/gear/pedalboards/)
 - [Accessories and storage](https://guitars.mrfloris.com/gear/accessories/)
 - [Wishlist and research](https://guitars.mrfloris.com/wishlist/)
 - [Songs and tabs](https://guitars.mrfloris.com/music/songs/)
+- [My notebook](https://guitars.mrfloris.com/notebook/)
 - [Journal](https://guitars.mrfloris.com/blog/)
+
+## Playing and maintaining a guitar
+
+Pick **Practice now** on the homepage. Search by song or artist and open **Practice** to set a guitar, tuning, capo and status. Star favourites and log sessions to bring them back under **Recent**. External lessons and chord charts open at the source.
+
+Each instrument profile links to comparisons, its songs and a maintenance log. In **My notebook** you can save string gauges and tuning, record completed work, set dated tasks and review practice sessions.
+
+These personal details live in your browser profile for this site only. Anyone using the profile can read them. To move them between devices, use **My notebook → Backups**. Store the downloaded JSON privately. Restoring replaces the current notebook and song preferences after confirmation.
 
 ## Repository Layout
 
 ```text
 starlight-pages/
   src/content/docs/   Canonical public pages
+  src/data/           Public instrument, gear and song records
+  src/components/     Archive, songbook and notebook views
+  src/lib/            Browser interactions and local storage
   src/styles/         Site theme and interaction styles
   public/             CNAME and static public files
 resources/            Ignored private research, todos, email notes, and archives
@@ -34,7 +49,7 @@ PUBLICATION_POLICY.md Rules for moving information into the public site
 .github/workflows/    GitHub Pages deployment
 ```
 
-The older root-level collection documents have been consolidated into the Starlight content tree so the public archive has one source of truth.
+See the [authoring guide](starlight-pages/AUTHORING.md) to add a guitar, song, gear entry or reviewed photo. Preview changes with `npm run add -- --help` and the `--dry-run` option from `starlight-pages/`.
 
 ## Local Development
 
@@ -42,16 +57,16 @@ Use Node.js 22.12 or newer, then run these commands from `starlight-pages/`:
 
 ```sh
 npm ci
-npm run check:docs
-npm run dev
+npm test
 npm run build
+npm run preview
 ```
 
-The documentation check validates public routes, sidebar links, README links, page titles, and the custom domain. It also runs automatically before every production build. The development server uses [http://localhost:4321/](http://localhost:4321/) by default. Production output is written to the ignored `starlight-pages/dist/` directory.
+The build validates the public records, navigation and browser code, warns about possible sensitive data, and verifies links, section IDs and assets in the rendered site. Use `npm run dev` for live editing. The development server uses [http://localhost:4321/](http://localhost:4321/) by default. Production output is written to the ignored `starlight-pages/dist/` directory.
 
 ## Publishing
 
-Pushing `main` triggers the GitHub Pages workflow in `.github/workflows/deploy.yml`. Astro builds the Starlight project, GitHub Pages publishes it, and `starlight-pages/public/CNAME` keeps the custom domain attached.
+Pull requests run a read-only test and build workflow. Its weekly and manual runs also check external reference headers and report warnings. Pushing `main` triggers the GitHub Pages workflow in `.github/workflows/deploy.yml`. Astro builds the Starlight project, GitHub Pages publishes it, and `starlight-pages/public/CNAME` keeps the custom domain attached.
 
 ## Privacy Boundary
 

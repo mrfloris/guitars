@@ -21,8 +21,16 @@ This is a personal, left-handed guitar and gear archive. It exists to preserve t
 - Insurance records, values, appraisals, and security or location details.
 - Raw dealer photos unless permission to republish them is clear.
 
+## Your Practice Notes
+
+The [songbook](/music/songs/) and [notebook](/notebook/) save your entries in this browser on this device. They stay out of the public archive. Anyone with access to the same browser profile can read them.
+
+[Export a backup](/notebook/#backups) before changing browsers or clearing site data. The file contains plain text. Keep it private and avoid storing sensitive records here.
+
 ## How Facts Are Handled
 
 The most specific source wins. A record for the actual instrument is preferred over a current page for a similar model. Factory information, dealer specifications, and personal recollection are kept distinct, and unresolved details are labelled instead of guessed.
+
+The instrument illustrations are decorative. Use the written specifications for confirmed details.
 
 Descriptions are paraphrased and source pages are linked. The private archive keeps the supporting evidence intact without turning private records into public content.

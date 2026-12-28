@@ -36,3 +36,5 @@ The rack still needs a real-world review: stability with mixed case sizes, fit f
 ## Safety Before Style
 
 Gibson Custom instruments use sensitive nitrocellulose finishes. Any stand, hanger, padding, display cabinet, or cleaning product needs a material check before it touches a bare guitar for long periods. Case-storage capacity should also be judged by loaded weight and case width, not only by the advertised number of slots.
+
+[Gear overview](/gear/#accessories) · [Wishlist and research](/wishlist/)

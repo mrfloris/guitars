@@ -1,0 +1,164 @@
+[
+  {
+    "id": "gibson-es335",
+    "name": "Gibson Custom Shop '64 ES-335",
+    "sidebarLabel": "Gibson '64 ES-335",
+    "slug": "gibson-es335",
+    "group": "Gibson Custom Shop",
+    "status": "Owned",
+    "type": "Electric",
+    "handedness": "Left-handed",
+    "year": 2024,
+    "yearKind": "Build year",
+    "summary": "The pride of the collection. A Made 2 Measure semi-hollow in Figured Cinnamon Burst.",
+    "specs": {
+      "Finish": "Figured Cinnamon Burst, VOS",
+      "Body": "Semi-hollow, three-ply maple/poplar/maple top and back",
+      "Neck": "Mahogany, Authentic 1959 ES-335 C-shape",
+      "Fingerboard": "One-piece rosewood",
+      "Nut": "Nylon reissue",
+      "Electronics": "Two aged CustomBuckers, Alnico 3, unpotted",
+      "Bridge": "Historic ABR-1",
+      "Tuners": "Kluson Deluxe",
+      "Setup": "Professional PLEK setup before delivery"
+    }
+  },
+  {
+    "id": "gibson-sj200",
+    "name": "Gibson Custom SJ-200 Western Classic",
+    "sidebarLabel": "Gibson SJ-200",
+    "slug": "gibson-sj200",
+    "group": "Gibson Custom Shop",
+    "status": "Owned",
+    "type": "Acoustic",
+    "handedness": "Left-handed",
+    "year": 2023,
+    "yearKind": "Model year",
+    "summary": "A Vintage Sunburst jumbo. The LR Baggs HiFi Duet went in just before delivery.",
+    "specs": {
+      "Finish": "Vintage Sunburst",
+      "Body": "Jumbo, Sitka spruce top, solid rosewood back and sides",
+      "Neck": "Maple, C profile",
+      "Fingerboard": "Ebony",
+      "Radius": "12 in",
+      "Scale": "647 mm / 25.5 in",
+      "Nut width": "44.4 mm / 1.75 in",
+      "Electronics": "Originally none. LR Baggs HiFi Duet added before delivery",
+      "Bridge": "SJ-200 four-bar Moustache",
+      "Tuners": "Waverly Gold Open Gear",
+      "Setup": "Professional PLEK setup before delivery"
+    }
+  },
+  {
+    "id": "gibson-les-paul-1960",
+    "name": "Gibson Custom 1960 Les Paul Standard Reissue",
+    "sidebarLabel": "Gibson '60 Les Paul",
+    "slug": "gibson-les-paul-1960",
+    "group": "Gibson Custom Shop",
+    "status": "Owned",
+    "type": "Electric",
+    "handedness": "Left-handed",
+    "year": 2024,
+    "yearKind": "Build year",
+    "summary": "Tangerine Burst, a slim neck and the little details that set the 1960 reissue apart.",
+    "specs": {
+      "Finish": "Tangerine Burst, nitrocellulose VOS",
+      "Body": "Two-piece figured maple top, one-piece mahogany back",
+      "Neck": "Solid mahogany, 60s SlimTaper",
+      "Fingerboard": "Indian rosewood",
+      "Radius": "12 in",
+      "Scale": "628.65 mm / 24.75 in",
+      "Nut": "Nylon",
+      "Nut width": "42.85 mm / 1.69 in",
+      "Electronics": "Two Custombuckers, Alnico 3",
+      "Bridge": "No-wire ABR-1",
+      "Tuners": "Kluson Single Line, Double Ring",
+      "Setup": "Professional PLEK setup before delivery"
+    }
+  },
+  {
+    "id": "epiphone-lespaul",
+    "name": "Epiphone Les Paul",
+    "slug": "epiphone-lespaul",
+    "status": "Owned",
+    "type": "Electric",
+    "handedness": "Left-handed",
+    "summary": "My long-time companion in cherry sunburst. The exact model variant still needs checking.",
+    "specs": {
+      "Finish": "Cherry sunburst"
+    }
+  },
+  {
+    "id": "ibanez-acoustic",
+    "name": "Ibanez Semi-Acoustic",
+    "slug": "ibanez-acoustic",
+    "status": "Owned",
+    "type": "Acoustic-electric",
+    "handedness": "Left-handed",
+    "summary": "One I pick up nearly every day. Comfortable for quiet practice and learning songs.",
+    "specs": {
+      "Body": "Cutaway"
+    }
+  },
+  {
+    "id": "lindo-koya",
+    "name": "Lindo Koya",
+    "slug": "lindo-koya",
+    "status": "Owned",
+    "type": "Electric",
+    "handedness": "Left-handed",
+    "summary": "Bought from the UK for its Japanese-inspired artwork. It still stands out in the room.",
+    "specs": {
+      "Finish": "Japanese-inspired illustrated finish"
+    }
+  },
+  {
+    "id": "sitar",
+    "name": "Inherited Sitar",
+    "slug": "sitar",
+    "status": "Inherited",
+    "type": "Sitar",
+    "summary": "This was my father’s sitar. Its maker, age, condition and fuller story are still to be documented."
+  },
+  {
+    "id": "lidl-acoustic",
+    "name": "Lidl black acoustic",
+    "slug": null,
+    "status": "Owned",
+    "type": "Acoustic",
+    "summary": "An inexpensive supermarket acoustic. The exact model is still unknown."
+  },
+  {
+    "id": "market-acoustic",
+    "name": "Market acoustic",
+    "slug": null,
+    "status": "Owned",
+    "type": "Acoustic",
+    "handedness": "Restrung for left-handed playing",
+    "summary": "Originally a right-handed guitar. The exact model is still unknown."
+  },
+  {
+    "id": "squier-parts",
+    "name": "Squier parts guitar",
+    "slug": null,
+    "status": "Build project",
+    "type": "Guitar",
+    "summary": "A gift that arrived in parts and is waiting to be assembled."
+  },
+  {
+    "id": "cased-guitar",
+    "name": "Unidentified cased guitar",
+    "slug": null,
+    "status": "Identification pending",
+    "type": "Guitar",
+    "summary": "The case still needs to be opened and the instrument documented."
+  },
+  {
+    "id": "strat-on-loan",
+    "name": "Black Stratocaster-style guitar",
+    "slug": null,
+    "status": "On loan",
+    "type": "Electric",
+    "summary": "It needs substantial maintenance before its exact model and condition can be documented properly."
+  }
+]

@@ -7,7 +7,7 @@ This project starts honestly: there is no pedal collection and no finished board
 
 ## Board One: The Main Rig
 
-The first board should work well with the Marshall daily driver and cover a useful range without becoming difficult to operate.
+The first board should work well with the [Marshall daily driver](/gear/amps/#marshall-small-combo) and cover a useful range without becoming difficult to operate.
 
 | Stage | Effect ideas |
 | --- | --- |
@@ -40,3 +40,5 @@ These links and product ideas are inputs to the build, not endorsements. Power r
 ## Build Journal Plan
 
 The journal will follow the project from an empty floor to a working board: initial requirements, first layout, power and cabling, noise problems, experiments, what was returned or replaced, and the final Marshall settings that make it all worthwhile.
+
+[Gear overview](/gear/#pedalboards) · [Wishlist and research](/wishlist/)

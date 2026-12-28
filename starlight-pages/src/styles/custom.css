@@ -1,108 +1,81 @@
 :root {
-	--sl-color-accent-low: #2b1916;
-	--sl-color-accent: #e36a4b;
-	--sl-color-accent-high: #ffe2d7;
-	--sl-content-width: 54rem;
+	--archive-serif: 'Iowan Old Style', 'Baskerville', 'Palatino Linotype', Georgia, serif;
+	--sl-content-width: 56rem;
+	--sl-sidebar-width: 17rem;
+	--sl-color-white: #fff6e8;
+	--sl-color-gray-1: #f4ece1;
+	--sl-color-gray-2: #cec6bb;
+	--sl-color-gray-3: #b6ab9d;
+	--sl-color-gray-4: #897a6b;
+	--sl-color-gray-5: #493f37;
+	--sl-color-gray-6: #2a2520;
+	--sl-color-black: #191714;
+	--sl-color-bg-nav: #201d19;
+	--sl-color-bg-sidebar: #201d19;
+	--sl-color-accent-low: #4a2b1d;
+	--sl-color-accent: #e48c58;
+	--sl-color-accent-high: #ffcc9b;
+	--archive-accent: #ffad79;
+	--archive-surface: #24211d;
+	--archive-border: #50463e;
+	--archive-plate: radial-gradient(ellipse at 68% 40%, #543821, #2e241d 75%);
 }
 
 :root[data-theme='light'] {
-	--sl-color-accent-low: #fde5dc;
-	--sl-color-accent: #a83c28;
-	--sl-color-accent-high: #4b160d;
+	--sl-color-white: #281e18;
+	--sl-color-gray-1: #342922;
+	--sl-color-gray-2: #52443a;
+	--sl-color-gray-3: #6d5f52;
+	--sl-color-gray-4: #988573;
+	--sl-color-gray-5: #cec1b3;
+	--sl-color-gray-6: #ece5dc;
+	--sl-color-gray-7: #f7f2eb;
+	--sl-color-black: #fffcf6;
+	--sl-color-bg-nav: #fcf7ee;
+	--sl-color-bg-sidebar: #fcf7ee;
+	--sl-color-accent-low: #f8e2d0;
+	--sl-color-accent: #974021;
+	--sl-color-accent-high: #753019;
+	--archive-accent: #993e1c;
+	--archive-surface: #f9f4ed;
+	--archive-border: #d7c6b5;
+	--archive-plate: radial-gradient(ellipse at 68% 40%, #ffefce, #f3e5d2 75%);
 }
 
-.site-title,
-.hero h1,
-.sl-markdown-content :is(h1, h2, h3, h4) {
-	letter-spacing: 0;
+html:not([data-has-sidebar]) { --sl-content-width: 73rem; }
+html[data-has-sidebar] h1 {
+	font: 500 clamp(2.15rem, 3.6vw, 3rem)/1.1 var(--archive-serif);
+	letter-spacing: -.025em;
+	margin-top: .3rem;
 }
-
-.hero {
-	padding-block: 3.5rem 2.5rem;
+.eyebrow {
+	color: var(--archive-accent);
+	font-weight: 650;
+	font-size: .73rem;
+	letter-spacing: .14em;
+	text-transform: uppercase;
 }
-
-.hero .tagline {
-	max-width: 44rem;
+.sl-markdown-content > .sl-heading-wrapper > h2 {
+	font: 500 clamp(1.75rem, 2.6vw, 2.3rem)/1.2 var(--archive-serif);
+	letter-spacing: -.02em;
 }
-
-.card {
-	border-radius: 6px;
-}
-
-.card:has(.home-card-link) {
-	position: relative;
-	cursor: pointer;
-	transition:
-		transform 160ms ease,
-		border-color 160ms ease,
-		background-color 160ms ease,
-		box-shadow 160ms ease;
-}
-
-.card .home-card-link {
-	color: inherit;
-	text-decoration: none;
-}
-
-.card .home-card-link::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	border-radius: inherit;
-}
-
-.card:has(.home-card-link):hover {
-	transform: translateY(-2px);
-	border-color: var(--sl-card-border);
-	background-color: color-mix(in srgb, var(--sl-color-black) 94%, var(--sl-card-bg));
-	box-shadow: var(--sl-shadow-md);
-}
-
-.card:has(.home-card-link):hover .home-card-link {
-	color: var(--sl-color-accent-high);
-}
-
-.card:has(.home-card-link):focus-within {
-	outline: 3px solid var(--sl-color-accent);
+.sl-markdown-content > .sl-heading-wrapper > h3 { font-size: 1.24rem; }
+.sl-markdown-content :where(a, button, input, textarea, select, summary):focus-visible {
+	outline: 2px solid var(--archive-accent);
 	outline-offset: 3px;
 }
-
-.card:has(.home-card-link):focus-within .home-card-link {
-	outline: none;
-}
-
-.sl-markdown-content table {
+.sl-markdown-content table:not(.not-content *) {
 	display: table;
 	width: 100%;
-	font-size: 0.9rem;
+	font-size: .93rem;
 }
-
-.sl-markdown-content th {
-	background: color-mix(in srgb, var(--sl-color-gray-6) 72%, var(--sl-color-accent-low));
+.sl-markdown-content th:not(.not-content *) {
+	background: color-mix(in srgb, var(--archive-surface) 60%, var(--sl-color-accent-low));
 }
-
-.sl-markdown-content th,
-.sl-markdown-content td {
-	vertical-align: top;
-}
-
+.sl-markdown-content :is(th,td):not(.not-content *) { vertical-align: top; }
 @media (max-width: 50rem) {
-	.hero {
-		padding-block: 2rem 1.5rem;
-	}
-
-	.sl-markdown-content table {
-		display: block;
-		overflow-x: auto;
-	}
+	.sl-markdown-content table:not(.not-content *) { display: block; overflow-x: auto; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-	.card:has(.home-card-link) {
-		transition: none;
-	}
-
-	.card:has(.home-card-link):hover {
-		transform: none;
-	}
+@media print {
+	.notebook .actions, .notebook form, .notebook nav, .notebook #backups { display:none; }
 }

@@ -1,0 +1,172 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import choices from '../data/instruments.json';
+import entries from '../data/songs.json';
+import { songStatuses } from '../lib/notebook';
+import '../styles/songbook.css';
+
+type Song = {
+	id: string;
+	title: string;
+	artist: string;
+	chords?: string;
+	chordLabel?: string;
+	lesson?: string;
+	guitar?: string;
+	tuning?: string;
+	capo?: number;
+	note?: string;
+};
+
+const songs: Song[] = entries;
+---
+
+<section class="songbook not-content" id="practice-shelf" aria-label="Practice shelf">
+	<noscript>Chord and lesson links work here. Enable JavaScript for filters, practice mode and local notes.</noscript>
+	<div class="sb-tools" data-sb-interactive data-pagefind-ignore>
+		<label class="sb-search">
+			<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+			</svg>
+			<input id="sb-search" type="search" aria-label="Search by song or artist" placeholder="Song or artist" autocomplete="off" />
+		</label>
+		<details id="sb-filters">
+			<summary>Filters<span id="sb-filter-count"></span><Icon name="down-caret" /></summary>
+			<div class="sb-fields">
+				<label>Guitar
+					<select id="sb-guitar-filter">
+						<option value="">All guitars</option>
+						<option value=":unset">No guitar set</option>
+						{choices.map(({ id, name }) => <option value={id}>{name}</option>)}
+					</select>
+				</label>
+				<label>Tuning
+					<select id="sb-tuning-filter">
+						<option value="">All tunings</option>
+						<option value=":unset">No tuning set</option>
+					</select>
+				</label>
+				<label>Status
+					<select id="sb-status-filter">
+						<option value="">All stages</option>
+						{songStatuses.map((status) => <option>{status}</option>)}
+					</select>
+				</label>
+			</div>
+			<p class="sb-caption">Choose Practice on a song to set its guitar and tuning.</p>
+		</details>
+		<div class="sb-row" role="group" aria-label="Show songs">
+			<button data-view="all" aria-pressed="true">All songs</button>
+			<button data-view="favorites" aria-pressed="false">Favourites</button>
+			<button data-view="recent" aria-pressed="false">Recent</button>
+			<button id="sb-clear" hidden>Clear</button>
+		</div>
+		<p id="sb-results" role="status"></p>
+		<p class="sb-error" role="alert" hidden></p>
+	</div>
+
+	<div id="sb-list">
+		{songs.map((song) => {
+			const guitar = choices.find(({ id }) => id === song.guitar);
+			const capo = song.capo === 0 ? 'No capo' : song.capo && `Capo ${song.capo}`;
+			const setup = [guitar?.name, song.tuning, capo].filter(Boolean).join(' · ');
+			const host = song.chords && new URL(song.chords).hostname;
+			const source = host === 'tabs.ultimate-guitar.com' ? 'Ultimate Guitar' : host;
+			return (
+				<article class="sb-card" id={`song-${song.id}`} aria-labelledby={`title-${song.id}`}
+					data-song={song.id} data-guitar={song.guitar} data-tuning={song.tuning} data-capo={song.capo}>
+					<div class="sb-heading">
+						<h2 id={`title-${song.id}`}>{song.title}</h2>
+						<p class="sb-artist">{song.artist}</p>
+						{song.note && <p class="sb-note">{song.note}</p>}
+						<p class="sb-setup" hidden={!setup}>{setup}</p>
+						<p class="sb-progress" hidden></p>
+					</div>
+					<button class="sb-star" aria-label={`Favourite ${song.title} by ${song.artist}`} aria-pressed="false" data-sb-interactive>
+						<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none">
+							<path d="M12 2.5 15 9l7 .8-5.2 4.9 1.4 7-6.2-3.5-6.2 3.5 1.4-7L2 9.8 9 9Z" />
+						</svg>
+					</button>
+					<div class="sb-actions">
+						<button class="sb-primary" data-sb-interactive aria-haspopup="dialog" aria-label={`Practice ${song.title} by ${song.artist}`}>
+							<svg aria-hidden="true" width="13" height="14" viewBox="0 0 13 14" fill="currentColor"><path d="M1 0v14l12-7z" /></svg>
+							Practice
+						</button>
+						{song.chords && (
+							<a href={song.chords} target="_blank" rel="noopener noreferrer" title={source}
+								aria-label={`${song.chordLabel || 'Chords'} for ${song.title} on ${source} (new tab)`}>
+								{song.chordLabel || 'Chords'} <Icon name="external" />
+							</a>
+						)}
+						{song.lesson && (
+							<a href={song.lesson} target="_blank" rel="noopener noreferrer" aria-label={`Lesson for ${song.title} (new tab)`}>
+								Lesson <Icon name="external" />
+							</a>
+						)}
+					</div>
+				</article>
+			);
+		})}
+	</div>
+	<p class="sb-caption" data-sb-interactive data-pagefind-ignore>
+		Your favourites, setup and sessions stay in this browser. <a href="/notebook/#history">History</a> · <a href="/notebook/#backups">Backups</a>
+	</p>
+
+	<dialog id="sb-practice" aria-labelledby="sb-title" data-pagefind-ignore>
+		<div class="sb-toolbar">
+			<label hidden><input id="sb-awake" type="checkbox" /> Keep screen awake</label>
+			<button id="sb-close" autofocus>Close <Icon name="close" /></button>
+		</div>
+		<p id="sb-wake-message" role="status"></p>
+		<p class="sb-error" role="alert" hidden></p>
+		<h2 id="sb-title"></h2>
+		<p id="sb-artist"></p>
+		<p id="sb-note"></p>
+		<p id="sb-setup" class="sb-setup"></p>
+		<p id="sb-notes-preview"></p>
+		<div id="sb-links" class="sb-actions"></div>
+		<div class="sb-session">
+			<label>Status
+				<select id="sb-status" autocomplete="off">
+					{songStatuses.map((status) => <option>{status}</option>)}
+				</select>
+			</label>
+			<button id="sb-log" class="sb-primary">Log session</button>
+			<button id="sb-undo" hidden>Undo</button>
+		</div>
+		<p id="sb-history" class="sb-caption" role="status"></p>
+		<details id="sb-editor">
+			<summary>Setup and notes</summary>
+			<div class="sb-fields">
+				<label>Guitar
+					<select id="sb-guitar" autocomplete="off">
+						<option value="">Choose guitar</option>
+						{choices.map(({ id, name, slug }) => <option value={id} data-slug={slug}>{name}</option>)}
+					</select>
+				</label>
+				<label>Tuning
+					<input id="sb-tuning" type="text" list="sb-tunings" autocomplete="off" maxlength="100" placeholder="Choose or type" />
+					<datalist id="sb-tunings">
+						{['Standard', 'Drop D', 'Open G', 'Open D', 'DADGAD', 'Half step down'].map((name) => <option value={name} />)}
+					</datalist>
+				</label>
+				<label>Capo
+					<select id="sb-capo" autocomplete="off">
+						<option value="">Not set</option>
+						<option value="0">No capo</option>
+						{Array.from({ length: 12 }, (_, i) => <option value={i + 1}>Fret {i + 1}</option>)}
+					</select>
+				</label>
+			</div>
+			<label>Practice notes
+				<textarea id="sb-notes" maxlength="10000" rows="4" autocomplete="off" placeholder="Sound, tricky sections, what to try next…"></textarea>
+			</label>
+			<p class="sb-caption">Changes save automatically in this browser. Anyone using this profile can read them.</p>
+			<button id="sb-done">Done</button>
+		</details>
+	</dialog>
+</section>
+
+<script>
+	import '../lib/songbook';
+</script>

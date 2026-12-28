@@ -1,0 +1,21 @@
+---
+import instruments from '../data/instruments.json';
+
+const years = Array.from(new Set(instruments.flatMap(({ year }) => year ? [year] : []))).sort((a, b) => a - b);
+---
+
+<ol class="not-content collection-timeline" role="list">
+	{years.map((year) => (
+		<li>
+			<time datetime={String(year)}>{year}</time>
+			<ul role="list">
+				{instruments.filter((entry) => entry.year === year).map(({ name, slug, yearKind }) => (
+					<li>
+						{slug ? <a href={`/guitars/${slug}/`}>{name}</a> : name}
+						<span>{yearKind}</span>
+					</li>
+				))}
+			</ul>
+		</li>
+	))}
+</ol>

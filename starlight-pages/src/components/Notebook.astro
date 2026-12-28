@@ -1,0 +1,90 @@
+---
+import instruments from '../data/instruments.json';
+import gear from '../data/gear.json';
+import songs from '../data/songs.json';
+import { categories } from '../lib/notebook';
+import '../styles/notebook.css';
+---
+<div class="not-content notebook" data-pagefind-ignore>
+	<p>Saved only in this browser. Anyone using this profile can read these notes. <a href="#backups">Back up</a> before switching devices or clearing site data.</p>
+	<noscript>Enable JavaScript to use the notebook. Your notes stay on this device.</noscript>
+	<div id="notebook-app" hidden>
+		<p class="notice" role="alert" id="book-warning" hidden>Storage is unavailable, full or unreadable.
+			Changes last only until you leave this page. Export your work now.</p>
+		<nav aria-label="Notebook sections">
+			<a href="#maintenance">Maintenance</a><a href="#tasks">Open tasks</a>
+			<a href="#history">Practice history</a><a href="#backups">Backups</a>
+		</nav>
+		<section id="maintenance">
+			<h2>Maintenance</h2>
+			<label>Instrument or gear
+				<select id="instrument">
+					<optgroup label="Instruments">
+						{instruments.map(({id, name}) => <option value={id}>{name}</option>)}
+					</optgroup>
+					<optgroup label="Gear">
+						{gear.filter(({status}) => ['Owned', 'On loan', 'Project'].includes(status))
+							.map(({id, name}) => <option value={'gear-' + id}>{name}</option>)}
+					</optgroup>
+					<option value="general">General</option>
+				</select>
+			</label>
+			<div class="recent-service" id="last-service"></div>
+			<div id="preferences" class="pair">
+				<label>Strings &amp; gauge<input id="strings" maxlength="150" placeholder="Brand and gauge" autocomplete="off" /></label>
+				<label>Preferred tuning<input id="tuning" maxlength="100" placeholder="Tuning" autocomplete="off" /></label>
+			</div>
+			<p class="hint" id="setup-save">String and tuning preferences save automatically. Use the log below to record changes over time.</p>
+			<form id="new-entry" autocomplete="off">
+				<div class="pair">
+					<label>Entry type<select id="category">{categories.map(item => <option>{item}</option>)}</select></label>
+					<label><span id="date-label">Date</span><input id="entry-day" type="date" min="0001-01-01" max="9999-12-31" required /></label>
+				</div>
+				<label>Details<textarea id="detail" rows="3" maxlength="10000" required placeholder="What changed or needs doing?"></textarea></label>
+				<label class="toggle"><input id="pending" type="checkbox" /> Add to open tasks</label>
+				<div class="actions">
+					<button class="primary" id="submit-entry">Save entry</button>
+					<button type="button" id="cancel-edit" hidden>Cancel edit</button>
+					<span id="book-status" role="status"></span>
+				</div>
+			</form>
+			<h3>Log for this selection</h3>
+			<ul id="log"></ul>
+		</section>
+		<section id="tasks">
+			<h2>Open tasks</h2>
+			<p>Across all instruments and gear, ordered by due date.</p>
+			<ul id="task-list"></ul>
+		</section>
+		<section id="history">
+			<h2>Practice history</h2>
+			<p>Log a session in the <a href="/music/songs/">songbook</a> to see it here.</p>
+			<ul id="sessions"></ul>
+			<button id="more-sessions" hidden>Show more sessions</button>
+			<template id="song-names">
+				{songs.map(({id,title,artist}) => <a data-id={id} href={'/music/songs/#song-' + id}>{title} · {artist}</a>)}
+			</template>
+		</section>
+		<section id="backups">
+			<h2>Backups</h2>
+			<p>Exports include your log, tasks, preferences, song notes and session history as plain text in a JSON file.
+				Keep the file private. Restoring replaces this browser’s notebook and songbook settings.</p>
+			<div class="actions">
+				<button id="download-book">Export backup</button>
+				<button id="open-backup">Restore from file</button>
+				<input id="book-file" type="file" accept=".json,application/json" hidden />
+				<button id="empty-book">Clear local data</button>
+			</div>
+			<p role="status" id="backup-status"></p>
+		</section>
+	</div>
+	<dialog id="book-confirm" aria-labelledby="book-question">
+		<form method="dialog">
+			<p id="book-question"></p>
+			<div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="yes" id="confirm-label">Confirm</button></div>
+		</form>
+	</dialog>
+</div>
+<script>
+	import '../lib/notebook-ui';
+</script>

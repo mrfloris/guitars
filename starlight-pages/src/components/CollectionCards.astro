@@ -1,0 +1,42 @@
+---
+import instruments from '../data/instruments.json';
+import CollectionImage from './CollectionImage.astro';
+import '../styles/collection.css';
+
+interface Props {
+	section: 'gibson' | 'collection' | 'loan';
+}
+
+const { section } = Astro.props;
+const entries = instruments.filter(({ group, status }) => {
+	if (status === 'On loan') return section === 'loan';
+	return section === (group === 'Gibson Custom Shop' ? 'gibson' : 'collection');
+});
+---
+
+<ul class:list={['not-content', 'collection-cards', { 'collection-gibsons': section === 'gibson' }]} role="list">
+	{entries.map((instrument) => {
+		const { id, name, slug, year, status, type, handedness, summary } = instrument;
+		const Tag = slug ? 'a' : 'div';
+		return (
+			<li class:list={{ 'collection-note': !slug }}>
+				<Tag class="collection-card" href={slug ? `/guitars/${slug}/` : undefined} aria-labelledby={slug ? `title-${id}` : undefined}>
+					{slug && <div class="collection-visual"><CollectionImage instrument={instrument} /></div>}
+					<div class="collection-details">
+						<div class="collection-tags">
+							<span class="collection-status">{status}</span>
+							{year && <span>{year}</span>}
+							<span>{type}</span>
+							{handedness && <span>{handedness}</span>}
+						</div>
+						<div class="collection-name">
+							<strong id={`title-${id}`}>{name}</strong>
+							{slug && <span aria-hidden="true">→</span>}
+						</div>
+						<p>{summary}</p>
+					</div>
+				</Tag>
+			</li>
+		);
+	})}
+</ul>

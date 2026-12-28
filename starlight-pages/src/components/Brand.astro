@@ -1,0 +1,25 @@
+---
+const links = [
+	['Collection', '/guitars/'], ['Songbook', '/music/songs/'], ['Notebook', '/notebook/'], ['Gear', '/gear/'], ['Journal', '/blog/'],
+];
+---
+<a href="/" class="site-title sl-flex" translate="no">
+	<img src="/favicon.svg" height="32" width="32" alt="" />
+	<span>Floris’ Guitars<span class="suffix"> &amp; Gear</span></span>
+</a>
+<nav class="quick" aria-label="Quick links">
+	{links.map(([name, path]) => <a href={path} aria-current={Astro.url.pathname === path ? 'page' : undefined}>{name}</a>)}
+</nav>
+<style>
+	.site-title {
+		color: var(--sl-color-white); font: 600 1.24rem/1.1 var(--archive-serif);
+		white-space: nowrap; gap: .55rem; text-decoration: none; align-items: center;
+	}
+	.quick { display:none; }
+	@media (max-width: 27rem) { .suffix { display:none; } }
+	@media (min-width: 72rem) {
+		.quick { display:flex; gap: clamp(.85rem, 1.65vw, 2rem); margin-inline: clamp(1.6rem, 4vw, 5rem) 1rem; align-items:center; }
+		.quick a { text-decoration:none; font-size:.91rem; font-weight:550; color:var(--sl-color-gray-2); }
+		.quick a:is(:hover,[aria-current]) { color:var(--archive-accent); }
+	}
+</style>

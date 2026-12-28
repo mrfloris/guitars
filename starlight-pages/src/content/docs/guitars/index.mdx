@@ -3,47 +3,40 @@ title: Guitar Collection
 description: Owned, inherited, borrowed, former, project, unidentified, and future instruments in Floris' left-handed collection.
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import CollectionCards from '../../../components/CollectionCards.astro';
+import CollectionComparison from '../../../components/CollectionComparison.astro';
+import CollectionTimeline from '../../../components/CollectionTimeline.astro';
 
-This is a living record rather than a showroom list. Every instrument can eventually have its own page for the story, confirmed specifications, photos, repairs, modifications, and the details that would otherwise disappear over time.
+From my first nylon-string to the left-handed ES-335 I spent years looking for, these are the instruments I’ve lived with. Open a card for its story and the details I’ve confirmed so far.
 
-:::tip[Reading the archive]
-Confirmed specifications are separated from memories and open questions. A question mark or “identification pending” means the detail still needs to be checked on the instrument itself.
-:::
+<nav class="not-content collection-shortcuts" aria-label="Collection shortcuts">
+	<a href="#compare-instruments">Compare instruments</a>
+	<a href="#timeline">Timeline</a>
+</nav>
 
 ## Gibson Custom Shop
 
-<CardGrid>
-	<Card title="'64 ES-335, Cinnamon Burst" icon="seti:audio">
-		A left-handed 2024 Made 2 Measure build and the pride of the collection. [Story and specifications](/guitars/gibson-es335/).
-	</Card>
-	<Card title="SJ-200 Western Classic" icon="seti:audio">
-		A left-handed 2023 jumbo acoustic, later fitted with an LR Baggs HiFi Duet. [Story and specifications](/guitars/gibson-sj200/).
-	</Card>
-	<Card title="1960 Les Paul Standard Reissue" icon="seti:audio">
-		A left-handed 2024 VOS build in Tangerine Burst. [Story and specifications](/guitars/gibson-les-paul-1960/).
-	</Card>
-</CardGrid>
+<CollectionCards section="gibson" />
 
 ## In The Collection
 
-| Instrument | Status | What is known |
-| --- | --- | --- |
-| [Gibson Custom Shop '64 ES-335](/guitars/gibson-es335/) | Owned | 2024, left-handed, Made 2 Measure, Figured Cinnamon Burst, VOS |
-| [Gibson Custom SJ-200 Western Classic](/guitars/gibson-sj200/) | Owned | 2023, left-handed, Vintage Sunburst, purchase-time pickup installation |
-| [Gibson Custom 1960 Les Paul Standard Reissue](/guitars/gibson-les-paul-1960/) | Owned | 2024, left-handed, Tangerine Burst, VOS |
-| [Epiphone Les Paul](/guitars/epiphone-lespaul/) | Owned | Cherry sunburst; a long-term companion from the early years |
-| [Ibanez semi-acoustic](/guitars/ibanez-acoustic/) | Owned | Left-handed cutaway acoustic-electric; a frequent daily player |
-| [Lindo Koya](/guitars/lindo-koya/) | Owned | Electric guitar from the UK with Japanese-inspired artwork |
-| [Sitar](/guitars/sitar/) | Inherited | Inherited from my father; maker, age, condition, and story still to document |
-| Lidl black acoustic | Owned | An inexpensive supermarket acoustic; model pending |
-| Market acoustic | Owned | Right-handed acoustic restrung for left-handed playing; model pending |
-| Squier parts guitar | Build project | Received as a gift in parts and waiting to be assembled |
-| Unidentified cased guitar | Identification pending | The case still needs to be opened and documented |
+<CollectionCards section="collection" />
 
 ## On Loan
 
-- Black Stratocaster-style guitar. It needs substantial maintenance before its exact model and condition can be documented properly.
+<CollectionCards section="loan" />
+
+## Compare Instruments
+
+The comparison uses details from each instrument’s own page. “Undocumented” means I haven’t confirmed that detail yet.
+
+<CollectionComparison />
+
+## Timeline
+
+I’ve grouped the instruments by documented build or model year. I’ll add the others as I confirm their dates.
+
+<CollectionTimeline />
 
 ## Former Guitars
 

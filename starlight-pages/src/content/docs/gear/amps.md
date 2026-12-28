@@ -39,3 +39,5 @@ The Fender is on loan and has a few quirks that need to be reproduced and docume
 ## Next Amp Research
 
 The [Circa '74 AV150-10 in mahogany](https://www.tfoa.eu/products/circa-74-av150-10-amp-mahogany) is a possible future amp. It needs to be compared with repairing the Marshall, using the borrowed Fender, and choosing a headphone or studio-monitor setup. It is research, not a purchase decision yet.
+
+[Gear overview](/gear/#amps) · [Wishlist and research](/wishlist/)

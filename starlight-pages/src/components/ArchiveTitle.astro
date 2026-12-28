@@ -1,0 +1,24 @@
+---
+import PageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import instruments from '../data/instruments.json';
+import CollectionImage from './CollectionImage.astro';
+const current = instruments.find(({slug}) => slug && Astro.locals.starlightRoute.entry.id === 'guitars/' + slug);
+---
+{current && <a class="back" href="/guitars/">← Collection</a>}
+<PageTitle />
+{current && (
+	<div class="instrument-intro">
+		<div class="plate"><CollectionImage instrument={current} priority /></div>
+		<nav aria-label="Instrument actions">
+			<a href={'/guitars/?first=' + current.id + '#compare-instruments'}>Compare</a>
+			<a href={'/music/songs/?guitar=' + current.id}>Songs for this instrument</a>
+			<a href={'/notebook/?instrument=' + current.id}>Maintenance log</a>
+		</nav>
+	</div>
+)}
+<style>
+	.back, nav a { font-size:.91rem; font-weight:550; color:var(--archive-accent); text-underline-offset:.2em; }
+	.plate { height:clamp(8rem, 20vw, 14rem); padding:.65rem; background:var(--archive-plate); border-radius:1rem; }
+	nav { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1.25rem; padding-top:.85rem; }
+	nav a { display:inline-flex; align-items:center; min-height:2.5rem; }
+</style>

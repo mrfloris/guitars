@@ -1,0 +1,75 @@
+---
+import DefaultHero from '@astrojs/starlight/components/Hero.astro';
+import instruments from '../data/instruments.json';
+import CollectionImage from './CollectionImage.astro';
+const featured = instruments.find(({id}) => id === 'gibson-es335')!;
+---
+{Astro.url.pathname === '/' ?
+	<div class="intro">
+		<div>
+			<p class="eyebrow">A left-handed collection</p>
+			<h1 id="_top" data-page-title>Floris’ Guitars <em>&amp; Gear</em></h1>
+			<p class="lead">The guitars I play, the ones I still think about, and the songs I’m learning along the way.</p>
+			<div class="hero-links">
+				<a href="/guitars/">Explore the collection <span aria-hidden="true">→</span></a>
+				<a href="/music/songs/">
+					<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3q0-2 2-1l12 7q2 1 0 2L6 18q-2 1-2-1Z"/></svg>
+					Practice now
+				</a>
+			</div>
+		</div>
+		<a class="feature" href="/guitars/gibson-es335/#the-story">
+			<span class="eyebrow">Featured instrument</span>
+			<div class:list={['instrument', { drawing: !('photo' in featured) }]}><CollectionImage instrument={featured} priority /></div>
+			<div class="caption">
+				<div><strong>{featured.name}</strong><span>Read the story</span></div>
+				<span class="arrow" aria-hidden="true">↗</span>
+			</div>
+		</a>
+	</div>
+	: <DefaultHero />}
+<style>
+	.intro {
+		display:grid; grid-template-columns: .96fr 1.04fr; gap:clamp(1.5rem, 3vw, 4rem); align-items:center;
+		padding-block:clamp(1.5rem, 3.8vw, 3.4rem); border-bottom:1px solid var(--archive-border);
+	}
+	h1 {
+		font: normal clamp(3rem, 5.85vw, 5.65rem)/.99 var(--archive-serif);
+		color:var(--sl-color-white); letter-spacing:-.05em; margin-block:1.15rem;
+	}
+	h1 em { color:var(--archive-accent); display:block; }
+	.lead { font-size:clamp(1rem, 1.5vw, 1.22rem); max-width:39ch; line-height:1.55; }
+	.hero-links { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.65rem; }
+	.hero-links a {
+		display:flex; align-items:center; gap:.5rem; text-decoration:none; font-weight:600; color:var(--sl-color-white);
+		padding:.74rem 1.16rem; border:1px solid var(--archive-border); border-radius:2rem; font-size:.96rem;
+	}
+	.hero-links a:first-child { background:var(--archive-accent); color:var(--sl-color-black); border-color:transparent; }
+	.hero-links a:nth-child(2) svg { color:var(--archive-accent); }
+	.hero-links a:hover { border-color:var(--archive-accent); box-shadow:var(--sl-shadow-md); }
+	.feature {
+		padding:clamp(1.25rem, 2vw, 2rem); border-radius:1.2rem; position:relative; isolation:isolate; overflow:hidden;
+		text-decoration:none; background:var(--archive-plate); color:var(--sl-color-white); border:1px solid var(--archive-border);
+	}
+	.feature::before {
+		content:''; position:absolute; inset:-27%; z-index:-1; transform:rotate(12deg);
+		background:repeating-radial-gradient(circle at 65% 48%, transparent 0 10px, var(--archive-accent) 10.3px 11px, transparent 11.4px 16px);
+		opacity:.13; mask-image:radial-gradient(closest-side at 65% 48%, black 70%, transparent);
+	}
+	.instrument { aspect-ratio: 1.98; width:100%; margin-block:.3rem .6rem; }
+	.drawing { transform:rotate(-10deg); }
+	.feature .caption { display:flex; align-items:center; justify-content:space-between; line-height:1.45; gap:1rem; }
+	.caption strong { display:block; font-size:clamp(1rem, 1.5vw, 1.22rem); }
+	.caption div span { color:var(--archive-accent); font-size:.9rem; }
+	.arrow { display:grid; place-items:center; flex:none; font-size:1.4rem; width:2.6rem; height:2.6rem; border:1px solid var(--archive-border); border-radius:50%; }
+	.feature:hover { border-color:var(--archive-accent); }
+	.feature:hover .arrow { background:var(--archive-accent); color:var(--sl-color-black); }
+	@media (max-width: 50rem) {
+		.intro { grid-template-columns:100%; padding-top:.8rem; }
+		h1 { font-size:clamp(2.7rem, 9.5vw, 4.5rem); margin-block:.85rem; }
+		h1 em { display:inline; white-space:nowrap; }
+		.hero-links { gap:.45rem; margin-top:1.1rem; }
+		.hero-links a { padding:.65rem .8rem; font-size:.88rem; gap:.3rem; }
+		.instrument { max-height:14rem; }
+	}
+</style>
