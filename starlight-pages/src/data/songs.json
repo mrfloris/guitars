@@ -1,0 +1,28 @@
+[
+	{
+		"id": "fields-of-joy",
+		"title": "Fields of Joy",
+		"artist": "Lenny Kravitz",
+		"chords": "https://tabs.ultimate-guitar.com/tab/lenny-kravitz/fields-of-joy-chords-3626309"
+	},
+	{
+		"id": "weak",
+		"title": "Weak",
+		"artist": "Skunk Anansie",
+		"chords": "https://tabs.ultimate-guitar.com/tab/skunk-anansie/weak-chords-51682"
+	},
+	{
+		"id": "live-forever",
+		"title": "Live Forever",
+		"artist": "Oasis",
+		"chords": "https://tabs.ultimate-guitar.com/tab/oasis/live-forever-chords-854525"
+	},
+	{
+		"id": "glory-box",
+		"title": "Glory Box",
+		"artist": "Portishead",
+		"chords": "https://tabs.ultimate-guitar.com/tab/portishead/glory-box-chords-3672263",
+		"chordLabel": "Chords v2",
+		"note": "This is my preferred version for acoustic guitar."
+	}
+]

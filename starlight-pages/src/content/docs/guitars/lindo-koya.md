@@ -1,6 +1,6 @@
 ---
 title: Lindo Koya
-description: A UK-made Lindo Koya electric guitar chosen for its Japanese-inspired artwork and easygoing character.
+description: A left-handed Lindo Koya electric guitar chosen for its Japanese-inspired artwork and easygoing character.
 ---
 
 A guitar covered in Japanese-inspired art was far outside what I would normally buy, which became the reason to buy it.

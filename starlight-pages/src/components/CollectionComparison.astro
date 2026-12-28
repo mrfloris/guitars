@@ -1,0 +1,42 @@
+---
+import instruments from '../data/instruments.json';
+import { comparisonData, fallback } from '../lib/comparison';
+
+const { records, labels } = comparisonData(instruments);
+const [first, second] = records;
+---
+
+<div class="not-content collection-compare" data-pagefind-ignore data-records={JSON.stringify(records)}>
+	<div class="collection-pickers" hidden>
+		{['First instrument', 'Second instrument'].map((title, i) => (
+			<label>
+				{title}
+				<select>
+					{records.map(({ id, name }, j) => <option value={id} selected={i === j}>{name}</option>)}
+				</select>
+			</label>
+		))}
+	</div>
+	<table role="table">
+		<caption class="sr-only" aria-live="polite">Comparing {first.name} and {second.name}</caption>
+		<thead role="rowgroup">
+			<tr role="row">
+				<th scope="col" role="columnheader">Detail</th>
+				{[first, second].map(({ href, name }) => <th scope="col" role="columnheader"><a href={href}>{name}</a></th>)}
+			</tr>
+		</thead>
+		<tbody role="rowgroup">
+			{labels.map((label) => (
+				<tr role="row" hidden={!first.fields[label] && !second.fields[label]}>
+					<th scope="row" role="rowheader">{label}</th>
+					{[first, second].map(({ fields }) => <td role="cell">{fields[label] || fallback}</td>)}
+				</tr>
+			))}
+		</tbody>
+	</table>
+</div>
+
+<script>
+	import { attachComparison } from '../lib/comparison';
+	attachComparison(document.querySelector<HTMLElement>('.collection-compare')!);
+</script>

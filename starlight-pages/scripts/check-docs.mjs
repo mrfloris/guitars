@@ -1,24 +1,26 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateData } from './check-data.mjs';
+import { warnAboutPrivacy } from './check-privacy.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repositoryRoot = path.resolve(projectRoot, '..');
 const docsRoot = path.join(projectRoot, 'src', 'content', 'docs');
+const dataRoot = path.join(projectRoot, 'src', 'data');
 const configPath = path.join(projectRoot, 'astro.config.mjs');
 const cnamePath = path.join(projectRoot, 'public', 'CNAME');
 const readmePath = path.join(repositoryRoot, 'README.md');
 
-async function collectDocs(directory) {
-	const entries = await readdir(directory, { withFileTypes: true });
-	const files = await Promise.all(
-		entries.map((entry) => {
-			const entryPath = path.join(directory, entry.name);
-			return entry.isDirectory() ? collectDocs(entryPath) : [entryPath];
-		}),
-	);
-
-	return files.flat().filter((file) => /\.(?:md|mdx)$/.test(file));
+async function publicFiles(directory) {
+	const files = [];
+	for (const entry of await readdir(directory, { withFileTypes: true })) {
+		if (entry.name.startsWith('.') || entry.name === 'resources') continue;
+		const file = path.join(directory, entry.name);
+		if (entry.isDirectory()) files.push(...await publicFiles(file));
+		if (entry.isFile() && /\.(mdx?|astro|json|html|svg|txt|js|ts)$/i.test(file)) files.push(file);
+	}
+	return files;
 }
 
 function routeFor(file) {
@@ -49,11 +51,34 @@ function internalLinks(source) {
 	return targets;
 }
 
-const docs = await collectDocs(docsRoot);
+const docs = new Map();
 const routes = new Map();
 const errors = [];
+const data = {};
 
-for (const file of docs) {
+// Only inspect text destined for publication. Never traverse the research archive.
+for (const root of [docsRoot, dataRoot, path.join(projectRoot, 'src/components'), path.join(projectRoot, 'public')]) {
+	if (await realpath(root) !== root) throw new Error('Public content directories must not be symlinks.');
+	for (const file of await publicFiles(root)) {
+		const relativeFile = path.relative(projectRoot, file);
+		if (/^guitars-notebook-.*\.json$/i.test(path.basename(file))) {
+			errors.push('Remove the private notebook backup from the public source tree before building.');
+			continue;
+		}
+		const source = await readFile(file, 'utf8');
+		warnAboutPrivacy(relativeFile, source);
+		if (root === docsRoot && /\.mdx?$/.test(file)) docs.set(file, source);
+		if (path.dirname(file) === dataRoot && file.endsWith('.json')) {
+			try {
+				data[path.basename(file, '.json')] = JSON.parse(source);
+			} catch {
+				errors.push(`${relativeFile} must be valid JSON.`);
+			}
+		}
+	}
+}
+
+for (const [file, source] of docs) {
 	const route = routeFor(file);
 	const relativeFile = path.relative(projectRoot, file);
 	if (routes.has(route)) {
@@ -61,15 +86,21 @@ for (const file of docs) {
 	}
 	routes.set(route, relativeFile);
 
-	const source = await readFile(file, 'utf8');
 	const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
 	if (!frontmatter || !/^title:\s*.+$/m.test(frontmatter[1])) {
 		errors.push(`${relativeFile} is missing a title in its frontmatter.`);
 	}
 }
 
-for (const file of docs) {
-	const source = await readFile(file, 'utf8');
+const photoDirectory = path.join(projectRoot, 'src', 'assets', 'instruments');
+const entries = await readdir(photoDirectory, { withFileTypes: true }).catch((error) => {
+	if (error.code === 'ENOENT') return [];
+	throw error;
+});
+const photos = new Set(entries.filter((entry) => entry.isFile()).map((entry) => entry.name));
+errors.push(...validateData(data, { routes, photos }));
+
+for (const [file, source] of docs) {
 	const relativeFile = path.relative(projectRoot, file);
 	for (const target of internalLinks(source)) {
 		const route = normalizeRoute(target);
@@ -109,5 +140,5 @@ if (errors.length > 0) {
 	for (const error of errors) console.error(`- ${error}`);
 	process.exitCode = 1;
 } else {
-	console.log(`Documentation consistency check passed for ${docs.length} pages.`);
+	console.log(`Documentation and archive data checks passed for ${docs.size} pages.`);
 }

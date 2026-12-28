@@ -1,0 +1,124 @@
+---
+/** Original decorative illustrations. They identify the instrument, not undocumented specifications. */
+const { id }: { id: string } = Astro.props;
+const semi = id === 'gibson-es335';
+const jumbo = id === 'gibson-sj200';
+const cutaway = id === 'ibanez-acoustic';
+const acoustic = jumbo || cutaway;
+const sitar = id === 'sitar';
+const koya = id === 'lindo-koya';
+const single = id === 'gibson-les-paul-1960' || id === 'epiphone-lespaul';
+const body = sitar
+	? 'M234 57C251 55 260 40 277 32C312 13 347 36 347 70S312 127 277 108C260 100 251 85 234 83Z'
+	: semi
+	? 'M208 60Q221 51 203 45C180 36 194 13 214 19C232 23 240 39 256 26C301 -12 347 12 347 70S301 152 256 114C240 101 232 117 214 121C194 127 180 104 203 95Q221 89 208 80Z'
+	: acoustic
+	? 'M187 70C187 24 201 10 227 24C252 37 248 39 268 21C305 -11 347 11 347 70S305 151 268 119' +
+		(cutaway ? 'C245 98 220 124 201 105Q230 87 208 80L187 78Z' : 'C248 101 252 103 227 116C201 130 187 116 187 70Z')
+	: single
+	? 'M199 62C201 30 220 13 242 26Q256 34 275 21C312 1 347 24 347 70S312 139 270 119Q251 109 234 118Q215 129 209 108Q239 98 221 82L199 78Z'
+	: 'M199 61C214 43 159 36 185 25C212 17 229 44 257 28C298 3 347 17 347 70S304 141 264 115Q246 104 227 111C209 121 173 121 202 103Q229 88 209 79Z';
+const [center, middle, rim] = ({
+	'gibson-es335': ['#f1ae56', '#c15d2a', '#631e17'],
+	'gibson-sj200': ['#ffc776', '#ae531b', '#271412'],
+	'gibson-les-paul-1960': ['#ffda79', '#f79832', '#b53817'],
+	'epiphone-lespaul': ['#ffd375', '#e57726', '#97151e'],
+	'lindo-koya': ['#414a50', '#222c34', '#141b20'],
+	'ibanez-acoustic': ['#ffd196', '#ebaf67', '#a7653f'],
+	sitar: ['#d68743', '#aa5223', '#581a14'],
+} as Record<string, string[]>)[id] ?? ['#c88a5a', '#a65736', '#542619'];
+const key = 'art-' + id;
+const range = (n: number) => Array.from({length: n}, (_, i) => i);
+const fret = (n: number) => Math.round((61 + 221 * (1 - 2 ** (-n / 12))) * 10) / 10;
+const stringEnd = acoustic ? 292 : sitar ? 319 : 300;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" aria-hidden="true" focusable="false">
+	<defs>
+		<path id={key} d={body} />
+		<clipPath id={key+'-clip'}><use href={'#'+key} /></clipPath>
+		<radialGradient id={key+'-wood'} cx="55%" cy="48%" r="53%">
+			<stop stop-color={center}/><stop offset=".68" stop-color={middle}/><stop offset="1" stop-color={rim}/>
+		</radialGradient>
+		<linearGradient id={key+'-metal'} x2=".2" y2="1">
+			<stop stop-color="#fff5df"/><stop offset=".25" stop-color="#aaa196"/><stop offset=".36" stop-color="#fff"/>
+			<stop offset=".56" stop-color="#afa398"/><stop offset="1" stop-color="#645345"/>
+		</linearGradient>
+		<linearGradient id={key+'-light'} x2=".13" y2="1">
+			<stop stop-color="#fff6dd" stop-opacity=".28"/><stop offset=".53" stop-color="#fce2b5" stop-opacity="0"/>
+			<stop offset=".95" stop-color="#220801" stop-opacity=".3"/>
+		</linearGradient>
+		<pattern id={key+'-grain'} width="13" height="42" patternUnits="userSpaceOnUse" patternTransform={acoustic ? 'rotate(89)' : 'rotate(-6)'}>
+			<path fill="#400c02" opacity=".14" d="M1 0Q5 10 2 22T1 42Q3 30 4 22T1 0M9 0Q13 11 9 23T9 42Q8 31 8 21T9 0"/>
+			<path fill="none" stroke="#fff1cd" opacity=".12" stroke-width=".6" d="M6 0Q11 10 7 22T6 42M0 10Q2 14 0 21"/>
+		</pattern>
+	</defs>
+	<use href={'#'+key} transform="translate(0 2)" stroke="#34160e" stroke-width="2.6" fill={rim}/>
+	<use href={'#'+key} stroke="#f1d7a2" stroke-width="2" fill={'url(#'+key+'-wood)'}/>
+	<g clip-path={'url(#'+key+'-clip)'}>
+		<path d="M168 0H360V140H168Z" fill={'url(#'+key+'-grain)'}/>
+		<path d="M168 0H360V140H168Z" fill={'url(#'+key+'-light)'}/>
+		{!koya && <path d="M168 70H355" stroke="#421c10" opacity=".4" stroke-width=".6"/>}
+		{koya && <>
+			<circle cx="301" cy="51" r="32" fill="#db5640"/>
+			<path fill="#80b0b6" d="M188 100Q238 115 274 64T340 48Q306 36 318 69T355 72V140H180Z"/>
+			{range(10).map(i => <path d="M212 135Q239 139 284 92T353 83" fill="none" transform={'translate(0 '+(i*4-18)+')'} stroke="#e4d6ae" stroke-width="1.5"/>)}
+		</>}
+	</g>
+	{semi && [0,1].map(i =>
+		<path transform={i ? 'translate(0 140) scale(1 -1)' : ''} fill="#341912" stroke="#f0be80" stroke-width=".6"
+			d="M258 41C250 43 253 52 260 48Q273 36 282 37L281 35Q300 29 302 37C310 37 309 25 300 30Q292 29 278 34L279 36Q268 38 260 45Z"/>
+	)}
+	{acoustic && <>
+		<circle cx="239" cy="70" r="21" fill="none" stroke="#513024" stroke-width="1.2"/>
+		<circle cx="239" cy="70" r="19" fill="#f3dec0" stroke="#513024" stroke-width=".7"/>
+		<circle cx="239" cy="70" r="17" fill="#291a13" stroke="#5b3b22" stroke-width="1.5"/>
+		<path d="M281 41Q297 56 296 70T281 99L286 80V60Z" fill="#39241b" stroke="#20150c"/>
+		<path d="M284 59L282 81" stroke="#faf3ca" stroke-width="2"/>
+		<path fill="#572319" d="M209 84L219 84Q241 105 265 83L272 87Q256 117 223 104Z"/>
+		{jumbo && range(6).map(i => <path transform={'translate('+(222+7*i)+' '+ (96+4*Math.sin(i/2))+')'} fill="#efcf91" d="M-3 -2Q1 -2 0 0Q4 -4 3 0L0 2Z" />)}
+	</>}
+	{sitar ? <>
+		<ellipse cx="70" cy="70" rx="33" ry="27" fill={'url(#'+key+'-wood)'} stroke="#e3ac68" stroke-width="1.5"/>
+		<path d="M18 60L261 55Q277 70 261 85L18 80Z" fill="#804522" stroke="#ffdf97" stroke-width="2"/>
+		{range(19).map(i => <path d={'M'+(74+i*9)+' 58q-6 12 0 24'} stroke="#f7c677" stroke-width="1.7" fill="none"/>)}
+		{range(13).map(i => <circle cx={83+i*12} cy="88" r="4" fill="#543017" stroke="#d99959"/>)}
+		{range(6).map(i => <ellipse cx={24+8*i} cy={i%2 ? 85:55} rx="5.5" ry="9" fill="#64351f" stroke="#d99959"/>)}
+		<circle cx="297" cy="70" r="31" fill="none" stroke="#efd588" stroke-dasharray="2,2" stroke-width="2"/>
+		<rect x="283" y="52" width="13" height="36" rx="3" fill="#f2d89e"/>
+	</> : <>
+		<path d="M5 56Q12 60 17 56L47 59L61 64V76L47 81L17 84Q12 80 5 84Q8 70 5 56Z" fill="#241713" stroke="#b37c4a" stroke-width="1.4"/>
+		{range(6).map(i => {
+			const x = 20 + i%3*12;
+			const y = i<3 ? 62 : 78;
+			return <g>
+				<path d={'M'+x+' '+y+'v'+(i<3?'-10':'10')} stroke="#ad9981" stroke-width="2.5"/>
+				<rect x={x-3.5} y={i<3?50:85} width="7" height="5" rx="1.6" fill={'url(#'+key+'-metal)'}/>
+				<circle cx={x} cy={y} r="2.3" fill="#e4d4b7"/>
+				<path d={'M'+x+' '+y+'L61 '+(66+i*1.6)} stroke="#d2bb92" stroke-width=".45"/>
+			</g>;
+		})}
+		<path d="M17 70L25 67L34 70L25 73Z" fill="#e4dbc6"/>
+		<path d="M60 63L220 60V80L60 77Z" fill="#36201a" stroke="#f0c998" stroke-width="1.4"/>
+		<path d="M61 63V77" stroke="#f0e2c2" stroke-width="2.6"/>
+		{range(22).map(i => <path d={'M'+fret(i+1)+' '+(63-.12*i)+'v'+(14+.24*i)} stroke="#c6ad90" stroke-width=".86"/>)}
+		{[3,5,7,9,12,15,17,19,21].map(n => <rect x={(fret(n)+fret(n-1))/2-1.6} y="66" width="3.2" height="8" rx=".7" fill="#e9ddc9" />)}
+		{!acoustic && <>
+			{!koya && <path d="M218 80H270L248 95H220Z" fill={semi?'#1e1713':'#f3d9aa'} stroke="#a68a60" stroke-width="1"/>}
+			{[224,260].map(x => <g>
+				<rect x={x} y="56" width="17" height="28" rx="1.8" fill="#251812" stroke="#efd19f" stroke-width=".6"/>
+				<rect x={x+2} y="58" width="13" height="24" rx="1.2" fill={'url(#'+key+'-metal)'}/>
+				{range(6).map(i => <circle cx={x+5} cy={61+i*3.6} r=".85" fill="#413632"/>)}
+			</g>)}
+			<path d="M281 56L284 84M299 57V83" stroke="#33271d" stroke-width="6" stroke-linecap="round"/>
+			<path d="M281 56L284 84M299 57V83" stroke={'url(#'+key+'-metal)'} stroke-width="5" stroke-linecap="round"/>
+			{[[293,95],[305,105],[315,90],[325,100]].map(([x,y]) =>
+				<g><circle cx={x} cy={y} r="4.3" stroke="#341f13" stroke-width=".8" fill={semi?'#1c1513':'#af6524'}/>
+				<circle cx={x} cy={y} r="2.4" fill={'url(#'+key+'-metal)'}/></g>
+			)}
+		</>}
+	</>}
+	{range(6).map(i => <path d={'M'+(sitar?18:61)+' '+(66+i*1.6)+'L'+stringEnd+' '+(61+3.6*i)} stroke="#eee0bf" stroke-width={.55-i*.045} opacity=".9"/>)}
+</svg>
+<style>
+	svg { display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 5px 4px #1c09042e); }
+</style>

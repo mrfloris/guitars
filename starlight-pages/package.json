@@ -10,13 +10,22 @@
     "dev": "astro dev",
     "start": "astro dev",
     "check:docs": "node ./scripts/check-docs.mjs",
-    "build": "npm run check:docs && astro build",
+    "build": "npm run check:docs && npm run check:types && astro build && npm run check:links",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "check:links": "node ./scripts/check-links.mjs",
+    "check:external": "node ./scripts/check-links.mjs --external",
+    "check:types": "tsc --noEmit --skipLibCheck --strict --module esnext --moduleResolution bundler --target es2022 src/lib/*.ts",
+    "add": "node ./scripts/add.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.41.5",
     "astro": "^7.1.4",
     "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "parse5": "^7.3.0",
+    "typescript": "^5.9.3"
   }
 }

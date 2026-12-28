@@ -10,3 +10,7 @@ starlight-pages/dist/
 starlight-pages/.astro/
 starlight-pages/.env
 starlight-pages/.env.*
+
+# Personal browser notebook exports and transient authoring files.
+guitars-notebook-*.json
+starlight-pages/src/data/*.json.adding

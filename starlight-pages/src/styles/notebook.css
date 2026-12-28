@@ -1,0 +1,43 @@
+.notebook {
+	--pad: clamp(1rem, 3vw, 1.65rem);
+	line-height: 1.5;
+}
+.notebook [hidden] { display: none; }
+.notebook h2, .notebook h3 { color: var(--sl-color-white); line-height: 1.2; }
+.notebook h2 { font-size: 1.55rem; }
+.notebook h3 { font-size: 1.05rem; margin-block-start: 1.6rem; }
+.notebook p { max-width: 62ch; }
+.notebook :is(nav,.actions,.toggle) { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.notebook nav { margin-block: 1.25rem; column-gap: 1.15rem; }
+.notebook a { color: var(--archive-accent); text-underline-offset: .17em; }
+.notebook :is(nav,button,[role=status],.recent-service,.hint) { font-size: .9rem; font-weight: 550; }
+.notebook :is(section, form, label) { display: grid; min-width: 0; gap: 1rem; }
+.notebook section, .notebook dialog {
+	border: 1px solid var(--archive-border); border-radius: 1rem;
+	padding: var(--pad); background: var(--archive-surface); color: var(--sl-color-text);
+}
+.notebook section + section { margin-top: 1.25rem; }
+.notebook label { font-size: .9rem; gap: .4rem; color: var(--sl-color-gray-1); }
+.notebook .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .9rem; }
+.notebook :is(input,textarea,select,button) {
+	background: var(--sl-color-bg); padding: .6rem .8rem; color: var(--sl-color-white);
+	border-radius: .55rem; border: 1px solid var(--archive-border); min-width: 0; max-width: 100%; min-height: 2.75rem;
+}
+.notebook :is(input,textarea,select) { font: inherit; font-size: 1rem; width: 100%; }
+.notebook textarea { resize: vertical; }
+.notebook input[type=checkbox] { width: 1.3rem; height: 1.3rem; min-height: 0; accent-color: var(--sl-color-accent); }
+.notebook button { cursor: pointer; }
+.notebook button:hover { border-color: var(--archive-accent); }
+.notebook button.primary { background: var(--archive-accent); color: var(--sl-color-black); }
+.notebook .notice { margin-block-start: 1rem; color: var(--sl-color-orange-high); }
+.notebook :is(.recent-service,[role=status]):empty, .notebook .actions:empty { display: none; }
+.notebook ul { padding: 0; list-style: none; }
+.notebook li {
+	display: grid; gap: .35rem; padding-block: 1rem; border-top: 1px solid var(--archive-border);
+	white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.notebook li:last-child { padding-bottom: 0; }
+.notebook li > small { color: var(--sl-color-gray-2); }
+.notebook li button { font-size: .84rem; padding: .4rem .8rem; min-height: 2.55rem; }
+.notebook dialog { margin: auto; width: min(28rem, calc(100% - 2rem)); }
+.notebook dialog::backdrop { background: #100b08b8; }

@@ -6,14 +6,19 @@ Use Node.js 22.12 or newer.
 
 ## Commands
 
-Run from this directory:
+Run these commands from this directory. The [authoring guide](AUTHORING.md) covers adding public entries and approved photos.
 
 | Command | Action |
 | --- | --- |
 | `npm ci` | Install the locked dependencies |
-| `npm run check:docs` | Validate public routes, navigation, page titles, README links, and the custom domain |
+| `npm run add -- --help` | Show the guitar, gear and song entry commands |
+| `npm test` | Test authoring, validation, comparison, local storage and backup handling |
+| `npm run check:docs` | Check public content, JSON data, routes, navigation, titles, README links and the custom domain. Review any privacy warnings |
+| `npm run check:types` | Type-check the TypeScript modules in `src/lib/` |
+| `npm run check:links` | Check internal links, fragments and assets in the latest build |
+| `npm run check:external` | Run advisory HEAD checks for reviewed public links in that build |
 | `npm run dev` | Start the local site at `http://localhost:4321/` |
-| `npm run build` | Validate the documentation and build the production site into the ignored `dist/` directory |
+| `npm run build` | Run source checks, type-check the browser code, build into the ignored `dist/` directory and verify internal links |
 | `npm run preview` | Preview the production build locally |
 | `npm run astro -- --help` | Show Astro CLI help |
 
@@ -26,11 +31,20 @@ src/content/docs/
   gear/        Amps, pedalboards, accessories, and storage
   guitars/     Collection overview and individual guitar pages
   music/       Songs, tabs, and practice notes
+  notebook.mdx Browser-only log, tasks, practice history and backups
   index.mdx    Homepage
   wishlist.md  Public research and future ideas
 ```
 
 `astro.config.mjs` owns the navigation, site metadata, and custom domain. `src/styles/custom.css` contains the restrained visual theme and interactive card states.
+
+## Personal records
+
+The site has no account server. Song preferences, practice sessions, setup details and maintenance entries use the versioned `floris-guitars.notebook.v1` localStorage key. They stay on the same origin and browser profile. Development, preview and production each have separate storage. Browsers can clear local data. The notebook page is excluded from Pagefind and requests no indexing.
+
+Export a backup from **My notebook → Backups** before clearing site data or changing devices. Keep it outside the repository. Restore checks the version and shape of the JSON, then asks before replacing all local data. Backups and browser storage are unencrypted. Keep serial numbers, correspondence and financial records elsewhere.
+
+Blocked, damaged or full storage triggers a temporary mode limited to the current page. Export unsaved notebook changes before leaving. A failed restore leaves the previous data intact. The optional screen wake control needs a supported browser and HTTPS or localhost.
 
 ## Private Source Material
 

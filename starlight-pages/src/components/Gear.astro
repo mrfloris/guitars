@@ -1,0 +1,33 @@
+---
+import gear from '../data/gear.json';
+const categories = [['amps', 'Amps'], ['pedalboards', 'Pedalboards'], ['accessories', 'Accessories & storage']];
+---
+<div class="gear not-content">
+	{categories.map(([id, title]) => (
+		<section id={id}>
+			<h2><a href={'/gear/'+id+'/'}>{title} <span aria-hidden="true">→</span></a></h2>
+			{gear.filter(item => item.category === id).map(item =>
+				<article id={'item-' + item.id}>
+					<div class="eyebrow">{item.status}</div>
+					<h3>{item.name}</h3>
+					<p>{item.summary}</p>
+					<nav aria-label={item.name}>
+						{item.url && <a href={item.url}>Product page</a>}
+						{['Owned', 'On loan', 'Project'].includes(item.status) && <a href={'/notebook/?instrument=gear-' + item.id}>Maintenance log</a>}
+						{item.status === 'Research' && <a href="/wishlist/">Wishlist</a>}
+					</nav>
+				</article>
+			)}
+		</section>
+	))}
+</div>
+<style>
+	.gear section { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.9rem; margin-block:2rem; }
+	h2 { grid-column:1/-1; font:500 1.9rem/1.2 var(--archive-serif); }
+	h2 a { color:var(--sl-color-white); text-decoration:none; }
+	h2 a:hover, h2 span, nav a { color:var(--archive-accent); }
+	h3 { color:var(--sl-color-white); font-size:1.15rem; line-height:1.3; }
+	article { display:flex; flex-direction:column; gap:.6rem; border:1px solid var(--archive-border); border-radius:1rem; background:var(--archive-surface); padding:1.2rem; line-height:1.5; }
+	article:target { border-color:var(--archive-accent); }
+	nav { display:flex; gap:.75rem; flex-wrap:wrap; font-weight:550; margin-top:auto; padding-top:.4rem; font-size:.88rem; }
+</style>

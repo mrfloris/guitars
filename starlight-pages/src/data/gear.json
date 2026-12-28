@@ -1,0 +1,47 @@
+[
+  {
+    "id": "marshall-combo",
+    "name": "Marshall small combo",
+    "category": "amps",
+    "status": "Owned",
+    "summary": "The daily driver. Its exact model and the cause of the crackle still need checking."
+  },
+  {
+    "id": "deluxe-reverb",
+    "name": "Fender Deluxe Reverb",
+    "category": "amps",
+    "status": "On loan",
+    "summary": "The exact generation and speaker are still to be confirmed."
+  },
+  {
+    "id": "circa-74",
+    "name": "Circa '74 AV150-10",
+    "category": "amps",
+    "status": "Research",
+    "summary": "A mahogany acoustic amp to compare with the current options.",
+    "url": "https://www.tfoa.eu/products/circa-74-av150-10-amp-mahogany"
+  },
+  {
+    "id": "main-board",
+    "name": "First pedalboard",
+    "category": "pedalboards",
+    "status": "Project",
+    "summary": "Planning a quiet, flexible signal chain around the Marshall."
+  },
+  {
+    "id": "nux-mg-50li",
+    "name": "NUX MG-50Li",
+    "category": "pedalboards",
+    "status": "Research",
+    "summary": "An integrated option for effects, monitoring and routing.",
+    "url": "https://nuxaudio.com/product/mg50li/"
+  },
+  {
+    "id": "case-rack",
+    "name": "String Swing CC29 case rack",
+    "category": "accessories",
+    "status": "Owned",
+    "summary": "First steps towards organising the hardshell cases.",
+    "url": "https://www.thomann.nl/string_swing_cc29_guitar_case_floor_rack_bw.htm"
+  }
+]
