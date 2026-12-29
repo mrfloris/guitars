@@ -1,3 +1,4 @@
+import '../styles/device-sync.css';
 import { startSync } from './device-sync';
 import { forgetPair, pairDevice, pairedBook, receiveSnapshot, setManual, temporaryOnly } from './notebook';
 import { agree, channel, identity } from './sync-crypto';

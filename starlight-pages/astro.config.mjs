@@ -5,6 +5,8 @@ import instruments from './src/data/instruments.json' with { type: 'json' };
 
 export default defineConfig({
 	site: 'https://guitars.mrfloris.com',
+	// Omit the controls and client transfers together. Local storage stays compatible.
+	vite: { define: { __DEVICE_SYNC_ENABLED__: false } },
 	integrations: [
 		starlight({
 			title: "Floris' Guitars & Gear",

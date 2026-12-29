@@ -1,7 +1,7 @@
 import {
-	backupFile, emptyBook, parseBackup, readBook, receivedEvent, restoreBook, saveBook, storageKey, temporaryOnly, type Entry, type Notebook,
+	backupFile, emptyBook, parseBackup, readBook, receivedEvent, restoreBook, saveBook, storageKey,
+	temporaryOnly, type Entry, type Notebook,
 } from './notebook';
-import { setupSync } from './sync-controls';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const instrument = el<HTMLSelectElement>('instrument');
@@ -256,6 +256,7 @@ function replace(source: string, message: string) {
 		backupStatus.textContent = 'Could not write to this browser. Check storage permissions and free space.';
 	}
 }
+const disconnectNotice = __DEVICE_SYNC_ENABLED__ ? ' This also disconnects sync.' : '';
 el('open-backup').onclick = () => fileInput.click();
 fileInput.onchange = async () => {
 	const file = fileInput.files?.[0];
@@ -265,14 +266,16 @@ fileInput.onchange = async () => {
 		if (file.size > 20 * 1024 * 1024) throw new Error('File too large.');
 		const source = await file.text();
 		const data = parseBackup(source);
-		ask('Disconnect sync and replace all local data with this backup? It contains ' + data.entries.length + ' log entries and ' +
-			Object.keys(data.songs).length + ' song records. This cannot be undone.', 'Restore', () => replace(source, 'Backup restored.'));
+		ask('Replace all local data with this backup? It contains ' + data.entries.length + ' log entries and ' +
+			Object.keys(data.songs).length + ' song records.' + disconnectNotice + ' This cannot be undone.',
+			'Restore', () => replace(source, 'Backup restored.'));
 	} catch {
 		backupStatus.textContent = 'Choose a valid guitars notebook JSON backup under 20 MB. No changes were made.';
 	}
 };
 el('empty-book').onclick = () => ask(
-	'Disconnect sync and delete all local log entries, tasks, preferences, song notes and practice history in this browser? This cannot be undone.',
+	'Delete all local log entries, tasks, preferences, song notes and practice history in this browser?' +
+		disconnectNotice + ' This cannot be undone.',
 	'Clear all', () => replace(JSON.stringify(emptyBook()), 'Local data cleared.'));
 
 const requested = new URL(location.href).searchParams.get('instrument');
@@ -284,5 +287,9 @@ window.addEventListener('storage', e => {
 	if (!e.key || e.key === storageKey) render();
 });
 window.addEventListener('pageshow', event => { if (event.persisted) render(); });
-window.addEventListener(receivedEvent, render);
-setupSync(ask, download, id => names.get(id) || songs.get(id)?.textContent || id);
+if (__DEVICE_SYNC_ENABLED__) {
+	window.addEventListener(receivedEvent, render);
+	void import('./sync-controls').then(({ setupSync }) => {
+		setupSync(ask, download, id => names.get(id) || songs.get(id)?.textContent || id);
+	});
+}
