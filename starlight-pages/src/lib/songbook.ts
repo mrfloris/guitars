@@ -1,6 +1,5 @@
 import { readBook, readSong, receivedEvent, saveSong, storageKey, temporaryOnly, type SongPrefs } from './notebook';
 import { emptySong } from './notebook-data';
-import { startSync } from './device-sync';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById('sb-' + id) as T;
 const dialog = el<HTMLDialogElement>('practice');
@@ -279,8 +278,10 @@ window.addEventListener('storage', (event) => {
 	if (event.key === storageKey || event.key === null) refresh();
 });
 window.addEventListener('pageshow', (event) => { if (event.persisted) refresh(); });
-window.addEventListener(receivedEvent, refresh);
-startSync(el('sync'));
+if (__DEVICE_SYNC_ENABLED__) {
+	window.addEventListener(receivedEvent, refresh);
+	void import('./device-sync').then(({ startSync }) => startSync(el('sync')));
+}
 const instrument = new URLSearchParams(location.search).get('guitar');
 if (instrument && Array.from(guitarFilter.options).some((option) => option.value === instrument)) {
 	guitarFilter.value = instrument;
